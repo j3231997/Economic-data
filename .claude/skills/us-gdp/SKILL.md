@@ -33,7 +33,7 @@ description: 拆解美國 GDP 支出面分項（BEA NIPA）：PCE（商品／服
    ```bash
    python3 .claude/skills/us-gdp/scripts/build_dashboard.py --artifact --out <scratchpad>/gdp_artifact.html
    ```
-   用 Artifact 工具發布這個檔案（去掉 html/head/body 外殼的版本）；之前發布過就更新同一個網址。
+   用 Artifact 工具發布這個檔案（去掉 html/head/body 外殼的版本），並傳 `url`: https://claude.ai/artifact/1DRJbT4XbKEGgE9NyA3LQm 更新同一個網址（不要建立新的）。
 4. 確認：實質 GDP 的「官方 1 位」要等於新聞稿；PCE、固定投資、存貨、淨出口、政府的貢獻要等於 Table 1.1.2。2026-11 驗證（2026Q3 advance，檔案日期 11/4）：實質 GDP 3.37→3.4；貢獻 PCE 2.52、GPDI 3.27（固定投資 1.66＋存貨 1.61）、淨出口 −3.32、政府 0.90，加總 3.37；核心 GDP（PCE＋固定投資）4.18。名目 GDP 5.61% = 4.01 + 3.99 − 4.22 + 1.83。GDPNow 2026Q4（11/9）3.48%，與 Atlanta Fed 網站一致。
 
 ## 網頁功能
@@ -55,3 +55,7 @@ description: 拆解美國 GDP 支出面分項（BEA NIPA）：PCE（商品／服
 - 實質細項的連鎖美元不具可加性，所以實質「占比」一律用名目金額。
 - GDPNow 是模型即時預估，不是官方數字；它在 BEA 公布前會隨每筆月資料（零售、ISM、貿易、營建、耐久財等）更新，滑鼠提示可看哪筆資料推動了變化。
 - 每次估計（advance → second → third）與每年 9 月左右的年度修正都會改寫過去幾年的資料，所以一律重抓整段。
+
+## 更新入口頁
+
+這個網頁更新後，接著執行 `macro-hub` skill，重建並發布「總經數據入口」，讓入口頁的最新月份與重點數字同步。

@@ -105,7 +105,86 @@ def cpi(d: dict) -> dict:
     }
 
 
-KINDS = {"nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi}
+def retail(d: dict) -> dict:
+    rows = {r["id"]: r for r in d["rows"]}
+
+    def lv(rid: str) -> dict:  # derived rows (control group) = base minus parts
+        r = rows[rid]
+        if "levels" in r:
+            return r["levels"]
+        dv = r["derived"]
+        base, parts = lv(dv["base"]), [lv(x) for x in dv["minus"]]
+        return {m: base[m] - sum(p[m] for p in parts) for m in base if all(m in p for p in parts)}
+
+    T, C = lv("TOTAL"), lv("CONTROL")
+    latest = d.get("latest") or max(T)
+    mom = lambda L, m: pct(L.get(m), L.get(ym_prev(m)))
+    tm, cm = mom(T, latest), mom(C, latest)
+    return {
+        "latest": latest, "prelim": latest > d.get("latest_mrts", latest), "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "零售銷售 MoM", "v": tm, "unit": "%", "fmt": "f2",
+             "note": f"官方 {round(tm + 1e-9, 1):.1f}%" if tm is not None else ""},
+            {"k": "控制組 MoM", "v": cm, "unit": "%", "fmt": "f2",
+             "note": f"官方 {round(cm + 1e-9, 1):.1f}%" if cm is not None else ""},
+            {"k": "YoY", "v": pct(T.get(latest), T.get(ym_prev(latest, 12))), "unit": "%", "fmt": "f1"},
+        ],
+        "chart": {"label": "控制組 MoM %", "type": "bar", "ref": 0,
+                  "points": [[m, mom(C, m)] for m in months_back(latest, 12)]},
+    }
+
+
+def durable(d: dict) -> dict:
+    rows = {r["id"]: r for r in d["rows"]}
+    N, X, K = (rows[k]["levels"]["NO"] for k in ("DUR", "XT", "NXA"))
+    latest = d.get("latest") or max(N)
+    mom = lambda L, m: pct(L.get(m), L.get(ym_prev(m)))
+    note = lambda v: f"官方 {round(v + 1e-9, 1):.1f}%" if v is not None else ""
+    dm, xm, km = mom(N, latest), mom(X, latest), mom(K, latest)
+    return {
+        "latest": latest, "prelim": d.get("report") == "advance" or latest in d.get("adv_months", []),
+        "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "耐久財訂單 MoM", "v": dm, "unit": "%", "fmt": "f2", "note": note(dm)},
+            {"k": "除運輸 MoM", "v": xm, "unit": "%", "fmt": "f2", "note": note(xm)},
+            {"k": "核心資本財訂單 MoM", "v": km, "unit": "%", "fmt": "f2", "note": note(km)},
+        ],
+        "chart": {"label": "核心資本財新訂單 MoM %", "type": "bar", "ref": 0,
+                  "points": [[m, mom(K, m)] for m in months_back(latest, 12)]},
+    }
+
+
+def q_prev(q: str, n: int = 1) -> str:
+    y, k = int(q[:4]), int(q[-1]) - n
+    while k <= 0:
+        k += 4
+        y -= 1
+    return f"{y}Q{k}"
+
+
+def gdp(d: dict) -> dict:
+    rows = {r["id"]: r for r in d["rows"]}
+    G, P = rows["GDP"]["pct"], rows["PDFP"]["pct"]
+    latest = d.get("latest") or max(G)
+    est = {"A": "初值", "S": "第二次估計", "T": "第三次估計"}.get(d.get("estimate"), "")
+    now = d.get("gdpnow") or {}
+    nv = (now.get("growth", {}).get("GDP") or [None])[-1]
+    nd = (now.get("dates") or [""])[-1]
+    return {
+        "latest": latest, "prelim": d.get("estimate") in ("A", "S"), "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "實質 GDP 季增年率", "v": G.get(latest), "unit": "%", "fmt": "f1", "note": est},
+            {"k": "核心 GDP", "v": P.get(latest), "unit": "%", "fmt": "f1", "note": "對民間國內最終銷售"},
+            {"k": f"GDPNow {now.get('quarter', '')}", "v": nv, "unit": "%", "fmt": "f1",
+             "note": f"{nd} 更新" if nd else ""},
+        ],
+        "chart": {"label": "實質 GDP 季增年率 %", "type": "bar", "ref": 0,
+                  "points": [[q, G.get(q)] for q in (q_prev(latest, i) for i in range(7, -1, -1))]},
+    }
+
+
+KINDS = {"nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
+         "retail": retail, "durable": durable, "gdp": gdp}
 
 
 def main() -> None:
