@@ -61,7 +61,17 @@ th .p { color: var(--accent); font-weight: 700; margin-left: 2px; }
 .legend { color: var(--muted); font-size: 12px; padding: 8px 2px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
-@media (max-width: 640px) { th.name, td.name { min-width: 190px; } .zh { display: none; } }
+@media (max-width: 640px) {
+  /* Phone: keep the sticky name column narrow so the number columns stay visible and scroll beside it */
+  :root { --ind: 10px; }
+  header { padding-top: 14px; }
+  h1 { font-size: 17px; }
+  .controls { gap: 6px 12px; padding: 8px 16px; }
+  th, td { padding-left: 5px; padding-right: 5px; }
+  th.name, td.name { min-width: 40vw; width: 40vw; max-width: 40vw; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; font-size: 12.5px; }
+  td.num { min-width: 50px; font-size: 13px; }
+  .zh { display: none; }
+}
 .cards { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1600px; margin: 0 auto; padding: 4px 16px 0; }
 .card { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 12px; min-width: 150px; }
 .card .k { color: var(--muted); font-size: 12px; }
@@ -276,7 +286,7 @@ function render(ctx) {
                                     : "<span class='caret leaf'></span>";
     const d = r.data[el];
     h += `<tr class='lv${r.level}' title='${r.code}'>`;
-    h += `<td class='name' style='padding-left:${8 + r.level * 18}px'>${caret}${r.en}<span class='zh'>${r.zh}</span></td>`;
+    h += `<td class='name' style='padding-left:calc(8px + ${r.level} * var(--ind, 18px))'>${caret}${r.en}<span class='zh'>${r.zh}</span></td>`;
     h += `<td class='num'>${fmt(d.level[latest])}</td><td class='num'>${d.rate[latest] != null ? fmt(d.rate[latest], 1) + "%" : ""}</td>`;
     months.forEach((m, i) => {
       const v = r.v[el][view][m];
@@ -333,7 +343,7 @@ function renderCmp(ctx) {
   });
   const rowsHtml = ctx.rows.map(r => {
     const cs = cells(r), c0 = cs[0];
-    let h = `<tr class='lv${r.level}'><td class='name' style='padding-left:${8 + r.level * 18}px'>${r.en}<span class='zh'>${r.zh}</span></td>`;
+    let h = `<tr class='lv${r.level}'><td class='name' style='padding-left:calc(8px + ${r.level} * var(--ind, 18px))'>${r.en}<span class='zh'>${r.zh}</span></td>`;
     const num = (v, d) => `<td class='num ${v != null && Math.round(v * 10 ** d) < 0 ? "neg" : ""}'>${v == null ? "" : sign(v, d)}</td>`;
     h += num(c0 && c0.j.k, 0) + num(c0 && c0.j.pct, 1) + num(c0 && c0.n.k, 1) + num(c0 && c0.n.pct, 2);
     cs.forEach((c, i) => {
