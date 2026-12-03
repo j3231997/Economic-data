@@ -62,8 +62,8 @@ section h2 { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin
   </header>
   <div id="groups"></div>
   <div class="howto">
-    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新 CPI</code>，各網頁和這個入口頁的網址都不會變。</div>
-    <div>數字為季調後資料；P 代表最新月含初值，之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
+    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新 CPI</code>、<code>更新零售銷售</code>、<code>更新耐久財</code>、<code>更新 GDP</code>，各網頁和這個入口頁的網址都不會變。</div>
+    <div>數字為季調後資料；P 代表最新一期含初值，之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
   </div>
 </div>
 <script>
@@ -132,7 +132,7 @@ function init() {
     `<section><h2>${g}</h2><div class="grid">${HUB.cards.filter(c => c.group === g).map(card).join("")}</div></section>`).join("");
   const latestFetch = HUB.cards.map(c => c.fetched).filter(Boolean).sort().pop();
   document.getElementById("sub").textContent =
-    `美國勞動市場與通膨的互動網頁，資料來源 BLS。最近一次更新 ${latestFetch || "—"}。`;
+    `美國勞動市場、通膨、零售、耐久財與 GDP 的互動網頁，資料來源 BLS、Census、BEA。最近一次更新 ${latestFetch || "—"}。`;
 }
 init();
 </script>

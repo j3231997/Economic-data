@@ -1,22 +1,82 @@
 {
   "_note": "Pages listed on the macro hub. group = section heading; kind = which headline extractor in build_hub.py reads data (add one there for a new indicator). Order within a group is display order.",
-  "groups": ["勞動市場", "通膨"],
+  "groups": [
+    "勞動市場",
+    "通膨",
+    "零售銷售",
+    "耐久財",
+    "GDP"
+  ],
   "pages": [
-    {"kind": "nfp",   "group": "勞動市場", "title": "美國非農就業 NFP", "skill": "us-nfp",
-     "url": "https://claude.ai/artifact/LFicXM9drai7hoMR3GzDWh", "data": "nfp/data/nfp_ces.json",
-     "release": "每月第一個週五（Employment Situation）",
-     "desc": "產業別逐月就業變化、3 個月平均、年度累計；民間超級產業前後 3 名上色。"},
-    {"kind": "wages", "group": "勞動市場", "title": "美國平均時薪 MoM", "skill": "us-wages",
-     "url": "https://claude.ai/artifact/CWqCGD6vxvPiCCuPfG6buV", "data": "wages/data/ahe.json",
-     "release": "與 NFP 同時公布",
-     "desc": "產業別時薪兩位小數 MoM、3 個月年化、YoY；時薪 vs NFP 對照分類。"},
-    {"kind": "jolts", "group": "勞動市場", "title": "美國職缺 JOLTS", "skill": "us-jolts",
-     "url": "https://claude.ai/artifact/Kop8CZDuqe7wExvaQbjP62", "data": "jolts/data/jolts.json",
-     "release": "每月初，比 NFP 晚一個月",
-     "desc": "職缺、招聘、自願離職、裁員的產業別水準與比率；失業人數 ÷ 職缺；職缺 vs NFP 對照分類。"},
-    {"kind": "cpi",   "group": "通膨", "title": "美國 CPI 分項", "skill": "us-cpi",
-     "url": "https://claude.ai/artifact/F1brNA4TDvA2n1vLxMsbt3", "data": "cpi/data/cpi.json",
-     "release": "每月中旬",
-     "desc": "CPI-U 分項兩位小數 MoM、3 個月年化、YoY；住房、超級核心、核心商品拆解與貢獻。"}
+    {
+      "kind": "nfp",
+      "group": "勞動市場",
+      "title": "美國非農就業 NFP",
+      "skill": "us-nfp",
+      "url": "https://claude.ai/artifact/LFicXM9drai7hoMR3GzDWh",
+      "data": "nfp/data/nfp_ces.json",
+      "release": "每月第一個週五（Employment Situation）",
+      "desc": "產業別逐月就業變化、3 個月平均、年度累計；民間超級產業前後 3 名上色。"
+    },
+    {
+      "kind": "wages",
+      "group": "勞動市場",
+      "title": "美國平均時薪 MoM",
+      "skill": "us-wages",
+      "url": "https://claude.ai/artifact/CWqCGD6vxvPiCCuPfG6buV",
+      "data": "wages/data/ahe.json",
+      "release": "與 NFP 同時公布",
+      "desc": "產業別時薪兩位小數 MoM、3 個月年化、YoY；時薪 vs NFP 對照分類。"
+    },
+    {
+      "kind": "jolts",
+      "group": "勞動市場",
+      "title": "美國職缺 JOLTS",
+      "skill": "us-jolts",
+      "url": "https://claude.ai/artifact/Kop8CZDuqe7wExvaQbjP62",
+      "data": "jolts/data/jolts.json",
+      "release": "每月初，比 NFP 晚一個月",
+      "desc": "職缺、招聘、自願離職、裁員的產業別水準與比率；失業人數 ÷ 職缺；職缺 vs NFP 對照分類。"
+    },
+    {
+      "kind": "cpi",
+      "group": "通膨",
+      "title": "美國 CPI 分項",
+      "skill": "us-cpi",
+      "url": "https://claude.ai/artifact/F1brNA4TDvA2n1vLxMsbt3",
+      "data": "cpi/data/cpi.json",
+      "release": "每月中旬",
+      "desc": "CPI-U 分項兩位小數 MoM、3 個月年化、YoY；住房、超級核心、核心商品拆解與貢獻。"
+    },
+    {
+      "kind": "retail",
+      "group": "零售銷售",
+      "title": "美國零售銷售分項",
+      "skill": "us-retail",
+      "url": "https://claude.ai/artifact/TNWhmTj3dygabtsYyo9Q7B",
+      "data": "retail/data/retail.json",
+      "release": "每月中旬（Advance Monthly Retail Trade）",
+      "desc": "各業別兩位小數 MoM、控制組、對總額貢獻、3 個月年化、YoY 與前次修正。"
+    },
+    {
+      "kind": "durable",
+      "group": "耐久財",
+      "title": "美國耐久財訂單與出貨",
+      "skill": "us-durable-goods",
+      "url": "https://claude.ai/artifact/PxoochK6zQdkhpm3ubMWxm",
+      "data": "durable/data/durable.json",
+      "release": "每月下旬預估值，次月初完整報告（M3）",
+      "desc": "新訂單／出貨切換；各產業兩位小數 MoM、3 個月平均、貢獻、YoY；核心資本財。"
+    },
+    {
+      "kind": "gdp",
+      "group": "GDP",
+      "title": "美國 GDP 分項",
+      "skill": "us-gdp",
+      "url": "https://claude.ai/artifact/1DRJbT4XbKEGgE9NyA3LQm",
+      "data": "gdp/data/gdp.json",
+      "release": "每季結束後約一個月初值，之後每月修正",
+      "desc": "支出面分項季增年率、對 GDP 成長貢獻、YoY；實質／名目切換；GDPNow 最新一季預估。"
+    }
   ]
 }

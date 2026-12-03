@@ -30,7 +30,7 @@ description: 收集美國零售銷售（Census Advance Monthly Retail Trade）�
    ```bash
    python3 .claude/skills/us-retail/scripts/build_dashboard.py --artifact --out <scratchpad>/retail_artifact.html
    ```
-   用 Artifact 工具發布這個檔案（去掉 html/head/body 外殼的版本）；之前發布過就更新同一個網址。
+   用 Artifact 工具發布這個檔案（去掉 html/head/body 外殼的版本），並傳 `url`: https://claude.ai/artifact/TNWhmTj3dygabtsYyo9Q7B 更新同一個網址（不要建立新的）。
 4. 確認：總額、扣除汽車、扣除加油站、扣除汽車與加油站的「官方 1 位」欄要跟 Census 新聞稿 Table 2 一致（`marts_current.xlsx` 或 `https://www.census.gov/retail/marts/www/marts_current.pdf`）。2026-09（10/15 公布）驗證：總額 0.77→0.8、扣除汽車 0.90→0.9、扣除加油站 0.24→0.2、扣除汽車與加油站 0.25→0.2（未捨入 0.246）、16 個業別全部一致；13 個業別加總剛好等於總額。
 
 ## 網頁功能
@@ -51,3 +51,7 @@ description: 收集美國零售銷售（Census Advance Monthly Retail Trade）�
 - 每年 4 月左右 Census 做年度基準修正（annual benchmark / revision），會改寫過去數年的金額與季調因子，所以一律重抓整段資料，不要只追加最新月。2025 年 4 月的基準修正起只含有雇員的企業（不含非雇主企業），與之前的數字口徑不同。
 - 控制組沒有官方數值，市場預期與報導用的是同一個公式（總額扣除汽車、加油站、建材、餐飲）。Census 的總額是各業別季調金額的加總（間接季調），所以用金額相減不會有季調不一致的問題。
 - YoY 用季調值（與 Census Table 2 相同），不是未季調值。
+
+## 更新入口頁
+
+這個網頁更新後，接著執行 `macro-hub` skill，重建並發布「總經數據入口」，讓入口頁的最新月份與重點數字同步。

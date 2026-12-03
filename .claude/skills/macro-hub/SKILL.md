@@ -1,6 +1,6 @@
 ---
 name: macro-hub
-description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨分組列出各總經儀表板（NFP、時薪、JOLTS、CPI）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-cpi update, or when a new macro dashboard is added.
+description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP 分組列出各總經儀表板（NFP、時薪、JOLTS、CPI、零售、耐久財、GDP）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-cpi / us-retail / us-durable-goods / us-gdp update, or when a new macro dashboard is added.
 ---
 
 # 總經數據入口
