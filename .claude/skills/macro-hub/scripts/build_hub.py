@@ -187,13 +187,30 @@ KINDS = {"nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
          "retail": retail, "durable": durable, "gdp": gdp}
 
 
+def read_live_cards(path: Path) -> dict:
+    """Cards of the published hub, keyed by skill, from its `const HUB = {...};`."""
+    s = path.read_text(encoding="utf-8")
+    i = s.find("const HUB = ")
+    if i < 0:
+        raise SystemExit(f"{path}: no `const HUB = ` found; is this the hub page?")
+    hub, _ = json.JSONDecoder().raw_decode(s, i + len("const HUB = "))
+    return {c["skill"]: c for c in (hub or {}).get("cards", []) if c.get("skill")}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="hub/macro_hub.html")
+    ap.add_argument("--current", help="the live hub page (index.html downloaded with the Artifact tool); "
+                    "a card whose live data is newer than the repo's keeps its live figures")
     args = ap.parse_args()
+
+    live = read_live_cards(Path(args.current)) if args.current else {}
+    if not args.current:
+        print("WARNING: no --current given; cards are built from repo data only and may roll back the live hub")
 
     cfg = json.loads((SKILL_DIR / "pages.json").read_text(encoding="utf-8"))
     cards = []
+    kept = []
     for p in cfg["pages"]:
         path = ROOT / p["data"]
         card = {k: p[k] for k in ("group", "title", "url", "release", "desc", "skill")}
@@ -201,7 +218,20 @@ def main() -> None:
             card.update(KINDS[p["kind"]](json.loads(path.read_text(encoding="utf-8"))))
         else:
             print(f"WARNING: {path} not found; card shows the link only")
+        old = live.get(p["skill"])
+        repo_fetched = card.get("fetched")
+        if old and (old.get("fetched") or "") > (repo_fetched or ""):
+            # Live hub has newer data than this checkout: keep its figures, never roll back.
+            for k in ("latest", "prelim", "fetched", "figures", "chart"):
+                if k in old:
+                    card[k] = old[k]
+                else:
+                    card.pop(k, None)
+            kept.append(f"{p['title']}: live {old.get('latest')} ({old.get('fetched')}) "
+                        f"newer than repo {p['data']} ({repo_fetched or 'missing'})")
         cards.append(card)
+    for k in kept:
+        print(f"WARNING: kept live card, repo data is older — {k}. Merge the newer data into main.")
     payload = json.dumps({"groups": cfg["groups"], "cards": cards}, ensure_ascii=False, separators=(",", ":"))
     html = (SKILL_DIR / "template.html").read_text(encoding="utf-8")
     html = html.replace("/*__HUB_DATA__*/null", payload.replace("</", "<\\/"))

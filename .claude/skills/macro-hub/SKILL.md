@@ -12,12 +12,15 @@ description: 重建並發布「總經數據入口」網頁：依勞動市場 / �
 ## 步驟
 
 1. 先更新要更新的指標（各自的 skill：抓資料、產生網頁、發布到原網址）。
-2. 重建入口頁：
+2. 下載線上入口頁：用 Artifact 工具 `read` 上面的網址（不帶 path，算作看過最新版），再帶 `path="index.html"` 下載頁面檔，記下存檔路徑。
+3. 重建入口頁，一定要傳 `--current`：
    ```bash
-   python3 .claude/skills/macro-hub/scripts/build_hub.py --out hub/macro_hub.html
+   python3 .claude/skills/macro-hub/scripts/build_hub.py --current <下載的 index.html> --out hub/macro_hub.html
    ```
-3. 用 Artifact 工具發布 `hub/macro_hub.html`，傳上面的 `url` 更新同一個網址。
-4. 把 `hub/macro_hub.html` 跟資料一起 commit。
+   - 每張卡比較 repo 資料與線上卡片的 `fetched`，線上比較新就保留線上的數字並印出 `WARNING: kept live card`。看到這個警告代表 repo 的資料檔比網頁舊：照 CLAUDE.md 找出較新的資料（其他 `origin/claude/*` 分支）合併進 main。
+   - 沒有傳 `--current` 時只用 repo 資料，會把線上較新的卡片蓋回舊值（2026-12-03 的 bug）。
+4. 用 Artifact 工具發布 `hub/macro_hub.html`，傳上面的 `url` 更新同一個網址；被拒說有較新版本時，從步驟 2 重做。
+5. 把 `hub/macro_hub.html` 跟資料一起 commit，直接推到 main（見 CLAUDE.md）。
 
 ## 新增一個總經儀表板
 
