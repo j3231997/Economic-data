@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = [("ca", "經常帳"), ("goods", "  商品貿易"), ("goods_x", "    出口"), ("goods_m", "    進口"), ("services", "  服務"),
         ("primary", "  初次所得"), ("secondary", "  二次所得"), ("ka", "資本帳"), ("fa", "金融帳（不含準備）"),
         ("di_net", "  直接投資淨額"), ("di_a", "    資產"), ("di_l", "    負債"), ("pi_net", "  證券投資淨額"),
-        ("pi_a", "    資產"), ("pi_a_eq", "      股權和投資基金"), ("pi_a_debt", "      債務證券"), ("pi_l", "    負債"),
+        ("pi_a", "    資產"), ("pi_a_eq", "      股權和投資基金"), ("pi_a_eq_gov", "        政府（含國民年金）"), ("pi_a_eq_ofi", "        其他金融機構"), ("pi_a_eq_hh", "        非金融企業及家計"), ("pi_a_eq_bank", "        銀行"), ("pi_a_debt", "      債務證券"), ("pi_l", "    負債"),
         ("pi_l_eq", "      股權和投資基金"), ("pi_l_debt", "      債務證券"), ("deriv", "  衍生金融商品淨額"),
         ("oi_net", "  其他投資淨額"), ("oi_a", "    資產"), ("oi_l", "    負債"), ("eo", "誤差與遺漏"),
         ("reserves", "準備資產變動"), ("basic", "基本收支 = CA + KA − 直接投資淨額"), ("supply", "民間美元淨供給 = CA + KA − 金融帳")]
@@ -38,7 +38,8 @@ def write_xlsx(d, path):
         ws.append([f"{name} 國際收支主要項目（億美元，BPM6；金融帳正值 = 資產或負債增加，淨額正 = 淨流出）"])
         ws.append(["項目"] + [t + ("p" if d[c]["q"][t].get("flag") == "p" else "") for t in qs])
         for k, lab in ROWS:
-            ws.append([lab] + [d[c]["q"][t].get(k) for t in qs])
+            if any(k in d[c]["q"][t] for t in qs):
+                ws.append([lab] + [d[c]["q"][t].get(k) for t in qs])
         ws.append([f"匯率季平均（{unit}）"] + [d[c]["q"][t]["fx_avg"] for t in qs])
         ws.append([f"匯率季底（{unit}）"] + [d[c]["q"][t]["fx_end"] for t in qs])
         ws.append(["匯率季平均變動 %（+ 為升值）"] + [d[c]["q"][t]["fx_chg"] for t in qs])

@@ -129,6 +129,7 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
   <li>「金融帳（不含準備）」是民間與政府的資金淨流出；兩國都滿足：經常帳 + 資本帳 − 金融帳（不含準備）+ 誤差與遺漏 = 準備資產變動。韓國央行公布的「금융계정」含準備資產，這裡已扣除，與台灣口徑一致。</li>
   <li>「基本收支」= 經常帳 + 資本帳 − 直接投資淨額，看比較穩定的美元供給；「民間美元淨供給」= 經常帳 + 資本帳 − 金融帳（不含準備），正值代表民間外匯市場的美元供過於求，央行若不買，本幣通常承受升值壓力。</li>
   <li>表格左方的年度欄：流量為全年合計，最新一年未滿四季時標 YTD（滑鼠移到欄名可看涵蓋季別）；匯率年平均以日資料加權，年變動為對上一年全年平均（YTD 年份比的是今年以來平均）。</li>
+  <li>韓國「本國買外國證券：股權和投資基金」可再展開成持有部門：政府（主要是國民年金）、其他金融機構（資產管理公司的基金與韓國上市的海外 ETF、保險、券商自營）、非金融企業及家計（散戶直接買海外股票，也含一般企業）、銀行；四項加總等於股權合計（央行為 0 未列）。台灣央行沒有公布這個拆分。</li>
   <li>相關係數 r：該項目與「季平均匯率變動 %（+ 為升值）」的相關係數，只有 15 季，只能當線索看，不代表因果。</li>
   <li>台灣證券投資的股權／債務拆分：2023Q3 起取自央行《國際收支平衡表季報》細表；2023Q1–Q2 取自當時新聞稿附表，股權（負債）與債務（資產）用最新總額相減，確保加總一致。p = 初步統計，r = 修正數。</li>
 </ul>
@@ -147,7 +148,7 @@ const ROWS = [
  ['fa','金融帳（不含準備），正 = 淨流出',0,null],
  ['di_net','直接投資淨額',1,'fa'],['di_a','資產：本國對外直接投資',2,'di_net'],['di_l','負債：外人來台／來韓直接投資',2,'di_net'],
  ['pi_net','證券投資淨額',1,'fa'],
- ['pi_a','資產：本國買外國證券',2,'pi_net'],['pi_a_eq','股權和投資基金',3,'pi_a'],['pi_a_debt','債務證券',3,'pi_a'],
+ ['pi_a','資產：本國買外國證券',2,'pi_net'],['pi_a_eq','股權和投資基金',3,'pi_a'],['pi_a_eq_gov','政府（含國民年金）',4,'pi_a_eq',null,'kr'],['pi_a_eq_ofi','其他金融機構（基金、ETF、保險、券商）',4,'pi_a_eq',null,'kr'],['pi_a_eq_hh','非金融企業及家計（散戶直接買）',4,'pi_a_eq',null,'kr'],['pi_a_eq_bank','銀行',4,'pi_a_eq',null,'kr'],['pi_a_debt','債務證券',3,'pi_a'],
  ['pi_l','負債：外資買本國證券',2,'pi_net'],['pi_l_eq','股權（外資買賣股票）',3,'pi_l'],['pi_l_debt','債務證券',3,'pi_l'],
  ['deriv','衍生金融商品淨額',1,'fa'],
  ['oi_net','其他投資淨額（存放款、貿易信用）',1,'fa'],['oi_a','資產',2,'oi_net'],['oi_l','負債',2,'oi_net'],
@@ -255,16 +256,16 @@ const open=new Set(['ca','fa','pi_net','pi_l']);
 const neg=(x,k)=>x!=null&&k!=='fx_avg'&&k!=='fx_end'&&(k==='fx_chg'?x<-0.05:Math.round(x)<0);
 function drawT(){
   const qs=Object.keys(D[cur].q),vs=qs.map(t=>D[cur].q[t]),last4=qs.slice(-4),chg=vs.map(v=>v.fx_chg);
-  const kids=k=>ROWS.some(r=>r[3]===k);
+  const RW=ROWS.filter(r=>!r[5]||r[5]===cur);const kids=k=>RW.some(r=>r[3]===k);
   // annual totals (left of the quarters); the latest incomplete year is YTD
   const fxq=D.fx[C[cur].cur];const yrs=[...new Set(qs.map(t=>t.slice(0,4)))];
   const Y=yrs.map(y=>{const yq=qs.filter(t=>t.startsWith(y));const days=yq.reduce((s,t)=>s+fxq[t].n,0);
     return{y,yq,ytd:yq.length<4,avg:yq.reduce((s,t)=>s+fxq[t].avg*fxq[t].n,0)/days,end:fxq[yq[yq.length-1]].end}});
   Y.forEach((o,i)=>{o.chg=i?(Y[i-1].avg/o.avg-1)*100:null});
   const yv=(o,k)=>k==='fx_avg'?o.avg:k==='fx_end'?o.end:k==='fx_chg'?o.chg:o.yq.reduce((s,t)=>s+D[cur].q[t][k],0);
-  const vis=r=>{let p=r[3];while(p){if(!open.has(p))return false;p=ROWS.find(x=>x[0]===p)[3]}return true};
+  const vis=r=>{let p=r[3];while(p){if(!open.has(p))return false;p=RW.find(x=>x[0]===p)[3]}return true};
   let h=`<thead><tr><th>項目（億美元）</th>${Y.map((o,i)=>`<th class="yr${i===Y.length-1?' yend':''}" title="${o.ytd?o.yq[0].slice(4)+'–'+o.yq[o.yq.length-1].slice(4)+' 累計':'全年合計'}">${o.y}${o.ytd?' YTD':''}</th>`).join('')}${qs.map(t=>`<th>${t}${D[cur].q[t].flag==='p'?'<span class="flag"> p</span>':''}</th>`).join('')}<th class="sep">近4季合計</th><th title="與匯率季平均變動 % 的相關係數">r 對匯率</th></tr></thead><tbody>`;
-  for(const r of ROWS){if(!vis(r))continue;const [k,l,lv,,kind]=r;
+  for(const r of RW){if(!vis(r))continue;const [k,l,lv,,kind]=r;
     const row=vs.map(v=>v[k]);const s4=kind==='fx'?null:last4.reduce((s,t)=>s+D[cur].q[t][k],0);
     const rr=kind==='fx'?null:corr(row,chg);
     h+=`<tr class="l${lv} ${kind||''}"><td style="padding-left:${8+lv*16}px">${kids(k)?`<button class="tg" data-k="${k}" aria-expanded="${open.has(k)}">${open.has(k)?'▾':'▸'}</button>`:''}${esc(k==='fx_avg'||k==='fx_end'?l+'（'+C[cur].unit+'）':label(cur,k,l))}</td>`+

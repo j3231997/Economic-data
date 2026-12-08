@@ -34,6 +34,8 @@ KR_ITEMS = {
     "ka": "BOPC00000000", "fa_incl_res": "BOPF00000000",
     "di_net": "BOPF10000000", "di_a": "BOPF11000000", "di_l": "BOPF12000000",
     "pi_net": "BOPF20000000", "pi_a": "BOPF21000000", "pi_a_eq": "BOPF21100000", "pi_a_debt": "BOPF21200000",
+    # holder sector of foreign equity bought (central bank is always 0, left out)
+    "pi_a_eq_gov": "BOPF21120000", "pi_a_eq_bank": "BOPF21130000", "pi_a_eq_ofi": "BOPF21141000", "pi_a_eq_hh": "BOPF21142000",
     "pi_l": "BOPF22000000", "pi_l_eq": "BOPF22100000", "pi_l_debt": "BOPF22200000",
     "deriv": "BOPF33000000", "oi_net": "BOPF40000000", "oi_a": "BOPF41000000", "oi_l": "BOPF42000000",
     "reserves": "BOPF50000000", "eo": "BOPO00000000",
