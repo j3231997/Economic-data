@@ -92,7 +92,7 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
 </div>
 <div class="panel">
   <h2 style="margin-top:0" id="c2t"></h2>
-  <div class="sub">季平均匯率，縱軸反轉：線往上 = 本幣升值。標籤是季平均的季變動（+ 為升值）。</div>
+  <div class="sub">季平均匯率（每 1 美元兌本幣），數字越小越升值：線往下 = 本幣升值。標籤是季平均的季變動（+ 為升值）。</div>
   <div class="fig small" id="f2"><svg id="s2" role="img" aria-label="匯率走勢"></svg><div class="tip" id="t2"></div></div>
 </div>
 
@@ -190,7 +190,7 @@ function draw1(){
 function draw2(){
   const {W,H,narrow,ml,mr}=geom(s2);const mt=16,mb=26;const qs=Object.keys(D[cur].q),n=qs.length;const vs=qs.map(t=>D[cur].q[t]);
   const a=vs.map(v=>v.fx_avg);const lo=Math.min(...a),hi=Math.max(...a),pad=(hi-lo)*.12;const sc=nice(lo-pad,hi+pad,4);
-  const y=x=>mt+(x-sc.lo)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n;const X=i=>ml+bw*(i+.5);
+  const y=x=>mt+(sc.hi-x)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n;const X=i=>ml+bw*(i+.5);
   let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${cur==='tw'?x.toFixed(1):Math.round(x)}</text>`;
   g+=`<path d="${a.map((v,i)=>(i?'L':'M')+X(i)+','+y(v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
   vs.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${y(v.fx_avg)}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
