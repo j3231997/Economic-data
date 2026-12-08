@@ -50,9 +50,10 @@ h2{font-size:18px;margin:28px 0 8px}
 .scroll{overflow-x:auto}
 table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%}
 .bop th,.bop td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.bop thead th{background:var(--head);position:sticky;top:0;font-weight:600}
-.bop th:first-child,.bop td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
-.bop thead th:first-child{background:var(--head);z-index:2}
+.tblwrap{max-height:min(78vh,900px);overflow:auto}
+.bop thead th{background:var(--head);position:sticky;top:0;z-index:2;font-weight:600;box-shadow:0 1px 0 var(--line-strong)}
+.bop th:first-child,.bop td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;box-shadow:1px 0 0 var(--line-strong)}
+.bop thead th:first-child{background:var(--head);z-index:3}
 .bop tr.l0 td{font-weight:700;background:color-mix(in srgb,var(--head) 55%,var(--panel))}
 .bop tr.l0 td:first-child{background:color-mix(in srgb,var(--head) 55%,var(--panel))}
 .bop tr.der td{font-style:italic}
@@ -98,7 +99,7 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
 
 <h2 id="tt"></h2>
 <div class="ctl"><button id="ex">全部展開</button><button id="co">只看大項</button></div>
-<div class="scroll panel" style="padding:0"><table class="bop" id="tbl"></table></div>
+<div class="tblwrap panel" style="padding:0"><table class="bop" id="tbl"></table></div>
 
 <h2>讀法與口徑</h2>
 <ul class="notes" id="notes">
@@ -178,13 +179,13 @@ function draw1(){
   let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)" ${x===0?'stroke="var(--muted)"':''}/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${Math.round(x).toLocaleString('en-US')}</text>`;
   g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
   st.forEach((d,i)=>{const cx=ml+bw*(i+.5);
-    d.seg.forEach(({s,x,r})=>{if(Math.abs(x)<.5)return;const y0=y(Math.max(...r)),h=Math.max(1,Math.abs(y(r[0])-y(r[1]))-2);g+=`<rect x="${cx-bar/2}" y="${y0+1}" width="${bar}" height="${h}" rx="3" fill="var(${s[2]})"/>`});
-    g+=`<circle cx="${cx}" cy="${y(d.v.reserves)}" r="4.5" fill="var(--dot)" stroke="var(--panel)" stroke-width="2"/>`;
+    d.seg.forEach(({s,x,r})=>{if(Math.abs(x)<.5)return;const y0=y(Math.max(...r)),h=Math.max(1,Math.abs(y(r[0])-y(r[1]))-2);g+=`<rect x="${cx-bar/2}" y="${y0+1}" width="${bar}" height="${h}" rx="3" fill="var(${s[2]})" stroke="transparent" stroke-width="4" class="seg" data-n="${esc(s[1])}" data-v="${fmt(x,'x')}"/>`});
+    g+=`<circle cx="${cx}" cy="${y(d.v.reserves)}" r="4.5" fill="var(--dot)" stroke="var(--panel)" stroke-width="2" pointer-events="none"/><circle cx="${cx}" cy="${y(d.v.reserves)}" r="9" fill="transparent" class="seg" data-n="準備資產變動" data-v="${fmt(d.v.reserves,'x')}"/>`;
     if(!narrow||i%2===0)g+=`<text x="${cx}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow?d.t.slice(2):d.t}</text>`;
-    g+=`<rect class="hit" data-i="${i}" x="${cx-bw/2}" y="${mt}" width="${bw}" height="${H-mt-mb}" fill="transparent"/>`});
+  });
   s1.innerHTML=g;
-  s1.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const d=st[+r.dataset.i],b=s1.getBoundingClientRect();
-    tipAt(document.getElementById('t1'),s1,e.clientX-b.left,e.clientY-b.top,`<b>${C[cur].name} ${qlab(d.t)}</b><table>${d.seg.map(({s,x})=>`<tr><td>${s[1]}</td><td>${fmt(x,'x')}</td></tr>`).join('')}<tr><td><b>準備資產變動</b></td><td><b>${fmt(d.v.reserves,'x')}</b></td></tr><tr><td>${C[cur].fx}季變動</td><td>${fmt(d.v.fx_chg,'fx_chg')} %</td></tr></table>`)};
+  s1.querySelectorAll('.seg').forEach(r=>{r.style.cursor='default';r.onmousemove=e=>{const b=s1.getBoundingClientRect();
+    tipAt(document.getElementById('t1'),s1,e.clientX-b.left,e.clientY-b.top,`${esc(r.dataset.n)}　<b>${esc(r.dataset.v)}</b>`)};
     r.onmouseleave=()=>document.getElementById('t1').style.display='none'});
 }
 function draw2(){
