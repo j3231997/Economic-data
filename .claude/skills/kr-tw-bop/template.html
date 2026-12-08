@@ -71,6 +71,9 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
 .notes li{margin:4px 0}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .ctl button{font:inherit;font-size:13px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:6px}
+.cmpgrid h3{margin:4px 0 2px;font-size:16px}.cmpgrid .cap{margin-top:10px}
+@media (max-width:760px){.cmpgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.kv b{font-size:17px}.fig{min-height:300px}}
 </style>
 </head>
@@ -85,9 +88,24 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
 <div class="switch" role="group" aria-label="選擇國家">
   <button id="b-kr" data-c="kr">韓國 · KRW</button>
   <button id="b-tw" data-c="tw">台灣 · TWD</button>
+  <button id="b-cmp" data-c="cmp">韓台並列 · 年度</button>
   <span class="sub">單位：億美元（USD 100 mn）</span>
 </div>
 
+<section id="cmp" hidden>
+<div class="panel">
+  <h2 style="margin-top:0">韓國、台灣並列：年度資金供需與匯率</h2>
+  <div class="sub">年度合計，最新一年為 YTD。兩國的資金供需圖用相同的左軸、右軸刻度，柱子長短和黑線高低可以直接左右比較；匯率單位不同，各自一個刻度（數字越小越升值，標籤為年平均變動 %，+ 為升值）。</div>
+  <div class="legend" id="lg3"></div>
+  <div class="cmpgrid">
+    <div><h3>韓國</h3><div class="fig" id="ff-kr"><svg id="sf-kr" role="img" aria-label="韓國年度資金供需"></svg><div class="tip" id="tf-kr"></div></div>
+      <div class="sub cap">韓元兌美元年平均（KRW/USD）</div><div class="fig small"><svg id="sx-kr" role="img" aria-label="韓元年平均匯率"></svg><div class="tip" id="tx-kr"></div></div></div>
+    <div><h3>台灣</h3><div class="fig" id="ff-tw"><svg id="sf-tw" role="img" aria-label="台灣年度資金供需"></svg><div class="tip" id="tf-tw"></div></div>
+      <div class="sub cap">新台幣兌美元年平均（TWD/USD）</div><div class="fig small"><svg id="sx-tw" role="img" aria-label="新台幣年平均匯率"></svg><div class="tip" id="tx-tw"></div></div></div>
+  </div>
+</div>
+</section>
+<div id="single">
 <div class="panel">
   <h2 style="margin-top:0" id="c1t">美元從哪裡來、往哪裡去</h2>
   <div class="sub">柱子往上 = 帶來美元（經常帳順差、外資流入），往下 = 美元流出（本國對外投資、外資撤出）。黑線 = 民間美元淨供給（右軸）= 各段柱子加總 = 經常帳 + 資本帳 − 金融帳，正值代表民間市場美元供過於求，要靠本幣升值或央行買匯消化。右軸刻度放大以凸顯變化，零線與左軸對齊。</div>
@@ -103,6 +121,7 @@ table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-n
 <h2 id="tt"></h2>
 <div class="ctl"><button id="ex">全部展開</button><button id="co">只看大項</button></div>
 <div class="tblwrap panel" style="padding:0"><table class="bop" id="tbl"></table></div>
+</div>
 
 <h2>讀法與口徑</h2>
 <ul class="notes" id="notes">
@@ -170,18 +189,20 @@ document.getElementById('tiles').innerHTML=['kr','tw'].map(c=>{const t=L[c],v=D[
 // chart 1: diverging stacked bars
 const SER = [['ca','經常帳','--s1',v=>v.ca],['di','直接投資（淨流入為正）','--s2',v=>-v.di_net],['pi','證券投資（淨流入為正）','--s3',v=>-v.pi_net],
   ['oi','其他投資（淨流入為正）','--s4',v=>-v.oi_net],['ot','衍生、資本帳','--s5',v=>v.ka-v.deriv]];
-document.getElementById('lg1').innerHTML=SER.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('')+'<span><i class="dot"></i>民間美元淨供給（右軸，= 柱子加總）</span>';
+document.getElementById('lg1').innerHTML=document.getElementById('lg3').innerHTML=SER.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('')+'<span><i class="dot"></i>民間美元淨供給（右軸，= 柱子加總）</span>';
 let cur='kr';
 const nice=(lo,hi,n)=>{const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/n)));const m=[1,2,2.5,5,10].map(x=>x*st).find(x=>(hi-lo)/x<=n);return{st:m,lo:Math.floor(lo/m)*m,hi:Math.ceil(hi/m)*m}};
 function tipAt(tip,box,x,y,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,W=box.clientWidth;tip.style.left=Math.min(Math.max(0,x+12),W-w)+'px';tip.style.top=Math.max(0,y-10)+'px'}
 const s1=document.getElementById('s1'),s2=document.getElementById('s2');
 function geom(svg){const W=svg.clientWidth,H=svg.clientHeight,narrow=W<520;return{W,H,narrow,ml:narrow?40:56,mr:narrow?40:56}}
-function draw1(){
-  const {W,H,narrow,ml,mr}=geom(s1);const mt=24,mb=26;const qs=Object.keys(D[cur].q),n=qs.length;
-  let lo=0,hi=0,slo=0,shi=0;const st=qs.map(t=>{const v=D[cur].q[t];let p=0,m=0;const seg=SER.map(s=>{const x=s[3](v);const r=x>=0?[p,p+=x]:[m,m+=x];return{s,x,r}});lo=Math.min(lo,m);hi=Math.max(hi,p);slo=Math.min(slo,v.supply);shi=Math.max(shi,v.supply);return{t,v,seg}});
-  const sc=nice(lo,hi,narrow?5:7);const y=x=>mt+(sc.hi-x)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n,bar=Math.max(4,Math.min(34,bw*.62));
+// stacked flow chart; recs=[{t,v}], ext = shared extents (for side-by-side comparison)
+function flowExt(recs){let lo=0,hi=0,slo=0,shi=0;for(const {v} of recs){let p=0,m=0;for(const s of SER){const x=s[3](v);x>=0?p+=x:m+=x}lo=Math.min(lo,m);hi=Math.max(hi,p);slo=Math.min(slo,v.supply);shi=Math.max(shi,v.supply)}return{lo,hi,slo,shi}}
+function flowChart(svg,tipId,recs,ext){
+  const {W,H,narrow,ml,mr}=geom(svg);if(W<60)return;const mt=24,mb=26,n=recs.length;ext=ext||flowExt(recs);
+  const st=recs.map(({t,v})=>{let p=0,m=0;const seg=SER.map(s=>{const x=s[3](v);const r=x>=0?[p,p+=x]:[m,m+=x];return{s,x,r}});return{t,v,seg}});
+  const sc=nice(ext.lo,ext.hi,narrow?5:7);const y=x=>mt+(sc.hi-x)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n,bar=Math.max(4,Math.min(n<8?56:34,bw*.62));
   // right axis: same gridlines and same zero as the left axis; step chosen so the supply series fills the plot
-  const need=Math.max(sc.hi>0?shi/sc.hi:0,sc.lo<0?slo/sc.lo:0,1e-9);const raw=need*sc.st,mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const need=Math.max(sc.hi>0?ext.shi/sc.hi:0,sc.lo<0?ext.slo/sc.lo:0,1e-9);const raw=need*sc.st,mag=Math.pow(10,Math.floor(Math.log10(raw)));
   const rst=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw*0.999);const f=rst/sc.st;const yr=x=>y(x/f);
   let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${Math.round(x).toLocaleString('en-US')}</text><text x="${W-mr+6}" y="${y(x)+4}" font-size="11" fill="var(--ink)" font-weight="600" text-anchor="start">${Math.round(x*f).toLocaleString('en-US')}</text>`;
   g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
@@ -189,31 +210,45 @@ function draw1(){
   const X=i=>ml+bw*(i+.5);
   st.forEach((d,i)=>{const cx=X(i);
     d.seg.forEach(({s,x,r})=>{if(Math.abs(x)<.5)return;const y0=y(Math.max(...r)),h=Math.max(1,Math.abs(y(r[0])-y(r[1]))-2);g+=`<rect x="${cx-bar/2}" y="${y0+1}" width="${bar}" height="${h}" rx="3" fill="var(${s[2]})" stroke="transparent" stroke-width="4" class="seg" data-n="${esc(s[1])}" data-v="${fmt(x,'x')}"/>`});
-    if(!narrow||i%2===0)g+=`<text x="${cx}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow?d.t.slice(2):d.t}</text>`;
+    if(n<8||!narrow||i%2===0)g+=`<text x="${cx}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow&&n>=8?d.t.slice(2):esc(d.t)}</text>`;
   });
   g+=`<path d="${st.map((d,i)=>(i?'L':'M')+X(i)+','+yr(d.v.supply)).join('')}" fill="none" stroke="var(--dot)" stroke-width="2" pointer-events="none"/>`;
   st.forEach((d,i)=>{const cy=yr(d.v.supply);g+=`<circle cx="${X(i)}" cy="${cy}" r="4.5" fill="var(--dot)" stroke="var(--panel)" stroke-width="2" pointer-events="none"/><circle cx="${X(i)}" cy="${cy}" r="9" fill="transparent" class="seg" data-n="民間美元淨供給（右軸）" data-v="${fmt(d.v.supply,'x')}"/>`});
-  s1.innerHTML=g;
-  s1.querySelectorAll('.seg').forEach(r=>{r.style.cursor='default';r.onmousemove=e=>{const b=s1.getBoundingClientRect();
-    tipAt(document.getElementById('t1'),s1,e.clientX-b.left,e.clientY-b.top,`${esc(r.dataset.n)}　<b>${esc(r.dataset.v)}</b>`)};
-    r.onmouseleave=()=>document.getElementById('t1').style.display='none'});
+  svg.innerHTML=g;const tip=document.getElementById(tipId);
+  svg.querySelectorAll('.seg').forEach(r=>{r.style.cursor='default';r.onmousemove=e=>{const b=svg.getBoundingClientRect();
+    tipAt(tip,svg,e.clientX-b.left,e.clientY-b.top,`${esc(r.dataset.n)}　<b>${esc(r.dataset.v)}</b>`)};
+    r.onmouseleave=()=>tip.style.display='none'});
 }
-function draw2(){
-  const {W,H,narrow,ml,mr}=geom(s2);const mt=16,mb=26;const qs=Object.keys(D[cur].q),n=qs.length;const vs=qs.map(t=>D[cur].q[t]);
-  const a=vs.map(v=>v.fx_avg);const lo=Math.min(...a),hi=Math.max(...a),pad=(hi-lo)*.12;const sc=nice(lo-pad,hi+pad,4);
+function fxChart(svg,tipId,recs,c,per){
+  const {W,H,narrow,ml,mr}=geom(svg);if(W<60)return;const mt=18,mb=26,n=recs.length;const vs=recs.map(r=>r.v);
+  const a=vs.map(v=>v.fx_avg);const lo=Math.min(...a),hi=Math.max(...a),pad=(hi-lo)*.15||1;const sc=nice(lo-pad,hi+pad,4);
   const y=x=>mt+(sc.hi-x)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n;const X=i=>ml+bw*(i+.5);
-  let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${cur==='tw'?x.toFixed(1):Math.round(x)}</text>`;
+  let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${c==='tw'?x.toFixed(1):Math.round(x)}</text>`;
   g+=`<path d="${a.map((v,i)=>(i?'L':'M')+X(i)+','+y(v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
   vs.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${y(v.fx_avg)}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
-    if(i&&(!narrow||Math.abs(v.fx_chg)>=2))g+=`<text x="${X(i)}" y="${y(v.fx_avg)-9}" font-size="10.5" text-anchor="middle" fill="${v.fx_chg>=0?'var(--pos)':'var(--neg)'}">${fmt(v.fx_chg,'fx_chg')}</text>`;
-    if(!narrow||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow?qs[i].slice(2):qs[i]}</text>`;
+    if(v.fx_chg!=null&&(n<8||!narrow||Math.abs(v.fx_chg)>=2))g+=`<text x="${X(i)}" y="${y(v.fx_avg)-9}" font-size="10.5" text-anchor="middle" fill="${v.fx_chg>=0?'var(--pos)':'var(--neg)'}">${fmt(v.fx_chg,'fx_chg')}</text>`;
+    if(n<8||!narrow||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow&&n>=8?recs[i].t.slice(2):esc(recs[i].t)}</text>`;
     g+=`<rect class="hit" data-i="${i}" x="${X(i)-bw/2}" y="0" width="${bw}" height="${H-mb}" fill="transparent"/>`});
-  s2.innerHTML=g;
-  s2.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const i=+r.dataset.i,v=vs[i],b=s2.getBoundingClientRect();
-    tipAt(document.getElementById('t2'),s2,e.clientX-b.left,e.clientY-b.top,`<b>${qlab(qs[i])}</b><table><tr><td>季平均</td><td>${fmt(v.fx_avg,'fx_avg')}</td></tr><tr><td>季底</td><td>${fmt(v.fx_end,'fx_end')}</td></tr><tr><td>季變動</td><td>${fmt(v.fx_chg,'fx_chg')} %</td></tr></table>`)};
-    r.onmouseleave=()=>document.getElementById('t2').style.display='none'});
+  svg.innerHTML=g;const tip=document.getElementById(tipId);
+  svg.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const i=+r.dataset.i,v=vs[i],b=svg.getBoundingClientRect();
+    tipAt(tip,svg,e.clientX-b.left,e.clientY-b.top,`<b>${esc(recs[i].t)}</b><table><tr><td>${per}平均</td><td>${fmt(v.fx_avg,'fx_avg')}</td></tr><tr><td>${per}底</td><td>${fmt(v.fx_end,'fx_end')}</td></tr><tr><td>${per}變動</td><td>${fmt(v.fx_chg,'fx_chg')} %</td></tr></table>`)};
+    r.onmouseleave=()=>tip.style.display='none'});
 }
+const qrecs=c=>Object.keys(D[c].q).map(t=>({t,v:D[c].q[t]}));
+// annual records: flows summed, FX averaged over trading days; latest incomplete year = YTD
+function annual(c){const qs=Object.keys(D[c].q),fxq=D.fx[C[c].cur];const out=[];
+  for(const y of [...new Set(qs.map(t=>t.slice(0,4)))]){const yq=qs.filter(t=>t.startsWith(y));const v={};
+    for(const t of yq)for(const [k,x] of Object.entries(D[c].q[t]))if(typeof x==='number'&&!k.startsWith('fx'))v[k]=(v[k]||0)+x;
+    const days=yq.reduce((s,t)=>s+fxq[t].n,0);v.fx_avg=yq.reduce((s,t)=>s+fxq[t].avg*fxq[t].n,0)/days;v.fx_end=fxq[yq[yq.length-1]].end;
+    const prev=out[out.length-1];v.fx_chg=prev?(prev.v.fx_avg/v.fx_avg-1)*100:null;out.push({t:y+(yq.length<4?' YTD':''),v})}
+  return out}
+function draw1(){if(cur!=='cmp')flowChart(s1,'t1',qrecs(cur))}
+function draw2(){if(cur!=='cmp')fxChart(s2,'t2',qrecs(cur),cur,'季')}
+function drawCmp(){const A={kr:annual('kr'),tw:annual('tw')};const e1=flowExt(A.kr),e2=flowExt(A.tw);
+  const ext={lo:Math.min(e1.lo,e2.lo),hi:Math.max(e1.hi,e2.hi),slo:Math.min(e1.slo,e2.slo),shi:Math.max(e1.shi,e2.shi)};
+  for(const c of ['kr','tw']){flowChart(document.getElementById('sf-'+c),'tf-'+c,A[c],ext);fxChart(document.getElementById('sx-'+c),'tx-'+c,A[c],c,'年')}}
 const ro1=new ResizeObserver(draw1);ro1.observe(s1);const ro2=new ResizeObserver(draw2);ro2.observe(s2);
+const ro3=new ResizeObserver(()=>{if(cur==='cmp')drawCmp()});['sf-kr','sf-tw','sx-kr','sx-tw'].forEach(i=>ro3.observe(document.getElementById(i)));
 
 // table
 const open=new Set(['ca','fa','pi_net','pi_l']);
@@ -244,10 +279,12 @@ document.getElementById('ex').onclick=()=>{ROWS.forEach(r=>open.add(r[0]));drawT
 document.getElementById('co').onclick=()=>{open.clear();drawT()};
 
 function setC(c){cur=c;for(const b of document.querySelectorAll('.switch button'))b.setAttribute('aria-pressed',b.dataset.c===c);
+  document.getElementById('cmp').hidden=c!=='cmp';document.getElementById('single').hidden=c==='cmp';
+  if(c==='cmp'){drawCmp();return}
   document.getElementById('c1t').textContent=C[c].name+'：美元從哪裡來、往哪裡去';
   document.getElementById('c2t').textContent=C[c].fx+'兌美元（'+C[c].unit+'）';draw1();draw2();drawT()}
 document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.dataset.c)}catch(e){}setC(b.dataset.c)});
-const fromHash=()=>setC(location.hash==='#tw'?'tw':'kr');window.addEventListener('hashchange',fromHash);fromHash();
+const fromHash=()=>setC(location.hash==='#tw'?'tw':location.hash==='#cmp'?'cmp':'kr');window.addEventListener('hashchange',fromHash);fromHash();
 document.getElementById('src').textContent='資料來源：韓國 — '+D.kr.source+'；台灣 — '+D.tw.source+'（'+D.tw.release+'）；匯率 — '+D.fx.source+'。';
 }
 </script>
