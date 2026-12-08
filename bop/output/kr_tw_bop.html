@@ -13,13 +13,13 @@
    LAYOUT: finding + two country tiles, country switch, chart pair, then the full table. */
 :root{color-scheme:light dark;
   --bg:#f6f6f3;--panel:#fff;--ink:#1d1f22;--muted:#6b6f76;--line:#e2e2dc;--line-strong:#c9c9c1;--head:#eeeee8;--accent:#2f5d8a;--neg:#b3261e;--pos:#1f6b3a;
-  --s1:#257de0;--s2:#00b894;--s3:#f47230;--s4:#6a4ce2;--s5:#f2a600;--dot:#1d1f22;--grid:#e8e8e2}
+  --s1:#257de0;--s2:#00b894;--s3:#f47230;--s4:#6a4ce2;--s5:#f2a600;--s6:#ee7fac;--dot:#1d1f22;--grid:#e8e8e2}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --bg:#15171a;--panel:#1d2024;--ink:#e6e6e3;--muted:#9a9ea6;--line:#2c3036;--line-strong:#3b4048;--head:#24282d;--accent:#8db8e0;--neg:#ff8a80;--pos:#7fd49a;
-  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--dot:#f2f2ee;--grid:#2a2e33}}
+  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--s6:#e24d8b;--dot:#f2f2ee;--grid:#2a2e33}}
 :root[data-theme=dark]{color-scheme:dark;
   --bg:#15171a;--panel:#1d2024;--ink:#e6e6e3;--muted:#9a9ea6;--line:#2c3036;--line-strong:#3b4048;--head:#24282d;--accent:#8db8e0;--neg:#ff8a80;--pos:#7fd49a;
-  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--dot:#f2f2ee;--grid:#2a2e33}
+  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--s6:#e24d8b;--dot:#f2f2ee;--grid:#2a2e33}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
@@ -187,8 +187,8 @@ document.getElementById('tiles').innerHTML=['kr','tw'].map(c=>{const t=L[c],v=D[
    <div class="sub" style="margin-top:8px">${C[c].unit} 季平均 ${fmt(v.fx_avg,'fx_avg')}，季底 ${fmt(v.fx_end,'fx_end')}。單位：億美元，資產／負債正值 = 增加。</div></div>`}).join('');
 
 // chart 1: diverging stacked bars
-const SER = [['ca','經常帳','--s1',v=>v.ca],['di','直接投資（淨流入為正）','--s2',v=>-v.di_net],['pi','證券投資（淨流入為正）','--s3',v=>-v.pi_net],
-  ['oi','其他投資（淨流入為正）','--s4',v=>-v.oi_net],['ot','衍生、資本帳','--s5',v=>v.ka-v.deriv]];
+const SER = [['ca','經常帳','--s1',v=>v.ca],['di','直接投資（淨流入為正）','--s2',v=>-v.di_net],['pia','本國買外國證券（買進為負）','--s3',v=>-v.pi_a],['pil','外資買本國證券（買進為正）','--s4',v=>v.pi_l],
+  ['oi','其他投資（淨流入為正）','--s6',v=>-v.oi_net],['ot','衍生、資本帳','--s5',v=>v.ka-v.deriv]];
 document.getElementById('lg1').innerHTML=document.getElementById('lg3').innerHTML=SER.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('')+'<span><i class="dot"></i>民間美元淨供給（右軸，= 柱子加總）</span>';
 let cur='kr';
 const nice=(lo,hi,n)=>{const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/n)));const m=[1,2,2.5,5,10].map(x=>x*st).find(x=>(hi-lo)/x<=n);return{st:m,lo:Math.floor(lo/m)*m,hi:Math.ceil(hi/m)*m}};
