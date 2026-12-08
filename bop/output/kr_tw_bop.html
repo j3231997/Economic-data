@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>韓國、台灣國際收支與匯率</title>
+<meta name="claude:search" content="韓國與台灣按季的國際收支主要項目（經常帳、直接投資、證券投資、其他投資、準備資產）與韓元、新台幣兌美元匯率對照。可切換國家，看資金供需拆解圖、匯率走勢與可展開的收支明細表，並附各項目與匯率季變動的相關係數。Balance of payments dashboard for Korea and Taiwan, KRW and TWD.">
+<style>
+/* VOICE: newspaper graphics desk, calm and exact; same family as the US macro dashboards in this repo.
+   IDEA: a central bank's quarterly BOP release table, with the FX ledger printed underneath.
+   PICTURE: diverging stacked bars "where the dollars went" per quarter, dot = reserve change; FX line below on the same quarters.
+   COLOUR and TYPE: off-white paper, ink text, five validated categorical hues for flow blocks; system CJK sans.
+   LAYOUT: finding + two country tiles, country switch, chart pair, then the full table. */
+:root{color-scheme:light dark;
+  --bg:#f6f6f3;--panel:#fff;--ink:#1d1f22;--muted:#6b6f76;--line:#e2e2dc;--line-strong:#c9c9c1;--head:#eeeee8;--accent:#2f5d8a;--neg:#b3261e;--pos:#1f6b3a;
+  --s1:#257de0;--s2:#00b894;--s3:#f47230;--s4:#6a4ce2;--s5:#f2a600;--dot:#1d1f22;--grid:#e8e8e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#15171a;--panel:#1d2024;--ink:#e6e6e3;--muted:#9a9ea6;--line:#2c3036;--line-strong:#3b4048;--head:#24282d;--accent:#8db8e0;--neg:#ff8a80;--pos:#7fd49a;
+  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--dot:#f2f2ee;--grid:#2a2e33}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#15171a;--panel:#1d2024;--ink:#e6e6e3;--muted:#9a9ea6;--line:#2c3036;--line-strong:#3b4048;--head:#24282d;--accent:#8db8e0;--neg:#ff8a80;--pos:#7fd49a;
+  --s1:#338ced;--s2:#00a888;--s3:#e76624;--s4:#9887ef;--s5:#d28e05;--dot:#f2f2ee;--grid:#2a2e33}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:22px max(3vw,14px) 40px}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:28px 0 8px}
+.sub{color:var(--muted);font-size:13px}
+.lede{max-width:72ch;margin:10px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:18px 0 6px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile h3{margin:0 0 8px;font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 14px}
+.kv div{font-size:13px;color:var(--muted)}
+.kv b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv small{font-size:12px}
+.switch{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px;align-items:center}
+.switch button{font:inherit;font-weight:600;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);border-radius:8px;padding:9px 18px;min-height:44px;cursor:pointer}
+.switch button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px;margin-top:12px}
+.fig{position:relative;min-height:340px}.fig.small{min-height:190px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:2px 0 8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dot{border-radius:50%;background:var(--dot)}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;z-index:5;display:none}
+.tip td{padding:1px 6px;text-align:right;font-variant-numeric:tabular-nums}.tip td:first-child{text-align:left;color:var(--muted)}
+.scroll{overflow-x:auto}
+table.bop{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;width:100%}
+.bop th,.bop td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.bop thead th{background:var(--head);position:sticky;top:0;font-weight:600}
+.bop th:first-child,.bop td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+.bop thead th:first-child{background:var(--head);z-index:2}
+.bop tr.l0 td{font-weight:700;background:color-mix(in srgb,var(--head) 55%,var(--panel))}
+.bop tr.l0 td:first-child{background:color-mix(in srgb,var(--head) 55%,var(--panel))}
+.bop tr.der td{font-style:italic}
+.bop tr.fx td{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.bop tr.fx td:first-child{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.bop td.n{color:var(--neg)}
+.bop td.sep,.bop th.sep{border-left:2px solid var(--line-strong)}
+.bop .tg{cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:0 4px 0 0;min-width:18px}
+.bop tr:hover td{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.flag{color:var(--muted);font-weight:400;font-size:11px}
+.notes{font-size:13px;color:var(--muted);max-width:90ch}
+.notes li{margin:4px 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ctl button{font:inherit;font-size:13px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer}
+@media (max-width:600px){.kv b{font-size:17px}.fig{min-height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title"></h1>
+<div class="sub" id="meta"></div>
+<p class="lede" id="lede"></p>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="switch" role="group" aria-label="選擇國家">
+  <button id="b-kr" data-c="kr">韓國 · KRW</button>
+  <button id="b-tw" data-c="tw">台灣 · TWD</button>
+  <span class="sub">單位：億美元（USD 100 mn）</span>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0" id="c1t">美元從哪裡來、往哪裡去</h2>
+  <div class="sub">柱子往上 = 帶來美元（經常帳順差、外資流入），往下 = 美元流出（本國對外投資、外資撤出）。圓點 = 加總 = 央行準備資產變動（含誤差與遺漏），正值代表央行吸收了多出來的美元。</div>
+  <div class="legend" id="lg1"></div>
+  <div class="fig" id="f1"><svg id="s1" role="img" aria-label="各季資金供需拆解"></svg><div class="tip" id="t1"></div></div>
+</div>
+<div class="panel">
+  <h2 style="margin-top:0" id="c2t"></h2>
+  <div class="sub">季平均匯率，縱軸反轉：線往上 = 本幣升值。標籤是季平均的季變動（+ 為升值）。</div>
+  <div class="fig small" id="f2"><svg id="s2" role="img" aria-label="匯率走勢"></svg><div class="tip" id="t2"></div></div>
+</div>
+
+<h2 id="tt"></h2>
+<div class="ctl"><button id="ex">全部展開</button><button id="co">只看大項</button></div>
+<div class="scroll panel" style="padding:0"><table class="bop" id="tbl"></table></div>
+
+<h2>讀法與口徑</h2>
+<ul class="notes" id="notes">
+  <li>正負號照兩國央行（BPM6）：經常帳正 = 順差；金融帳各項正 = 資產或負債增加，所以「資產」正 = 本國資金流出，「負債」正 = 外資流入；淨額 = 資產 − 負債，正 = 淨流出。</li>
+  <li>「金融帳（不含準備）」是民間與政府的資金淨流出；兩國都滿足：經常帳 + 資本帳 − 金融帳（不含準備）+ 誤差與遺漏 = 準備資產變動。韓國央行公布的「금융계정」含準備資產，這裡已扣除，與台灣口徑一致。</li>
+  <li>「基本收支」= 經常帳 + 資本帳 − 直接投資淨額，看比較穩定的美元供給；「民間美元淨供給」= 經常帳 + 資本帳 − 金融帳（不含準備），正值代表民間外匯市場的美元供過於求，央行若不買，本幣通常承受升值壓力。</li>
+  <li>相關係數 r：該項目與「季平均匯率變動 %（+ 為升值）」的相關係數，只有 15 季，只能當線索看，不代表因果。</li>
+  <li>台灣證券投資的股權／債務拆分：2023Q3 起取自央行《國際收支平衡表季報》細表；2023Q1–Q2 取自當時新聞稿附表，股權（負債）與債務（資產）用最新總額相減，確保加總一致。p = 初步統計，r = 修正數。</li>
+</ul>
+<p class="sub" id="src"></p>
+</div>
+
+<script>
+{
+const D = {"fetched_at": "2026-12-08T06:23:16+00:00", "unit": "億美元 (USD 100 mn)", "start": "2023Q1", "kr": {"latest": "2026Q3", "source": "Bank of Korea ECOS 301Y013 (BPM6)", "q": {"2023Q1": {"ca": -121.29, "goods": -80.7, "goods_x": 1542.75, "goods_m": 1623.45, "services": -88.49, "primary": 60.27, "secondary": -12.38, "ka": -0.31, "fa_incl_res": -41.51, "di_net": 10.56, "di_a": 70.61, "di_l": 60.05, "pi_net": 52.34, "pi_a": 96.25, "pi_a_eq": 47.29, "pi_a_debt": 48.96, "pi_l": 43.91, "pi_l_eq": 57.91, "pi_l_debt": -14.0, "deriv": -17.31, "oi_net": -107.1, "oi_a": -35.02, "oi_l": 72.09, "reserves": 20.01, "eo": 80.1, "fa": -61.52}, "2023Q2": {"ca": 30.56, "goods": 84.11, "goods_x": 1551.14, "goods_m": 1467.04, "services": -59.84, "primary": 18.44, "secondary": -12.14, "ka": 0.69, "fa_incl_res": 9.77, "di_net": -38.72, "di_a": -23.24, "di_l": 15.47, "pi_net": -126.85, "pi_a": 95.62, "pi_a_eq": 68.23, "pi_a_debt": 27.39, "pi_l": 222.47, "pi_l_eq": 34.29, "pi_l_debt": 188.17, "deriv": -2.21, "oi_net": 206.93, "oi_a": 29.18, "oi_l": -177.75, "reserves": -29.39, "eo": -21.48, "fa": 39.16}, "2023Q3": {"ca": 174.97, "goods": 205.32, "goods_x": 1604.79, "goods_m": 1399.47, "services": -80.87, "primary": 71.22, "secondary": -20.7, "ka": -0.3, "fa_incl_res": 151.69, "di_net": 49.17, "di_a": 112.25, "di_l": 63.08, "pi_net": 138.02, "pi_a": 165.79, "pi_a_eq": 103.95, "pi_a_debt": 61.84, "pi_l": 27.77, "pi_l_eq": -7.97, "pi_l_debt": 35.74, "deriv": 0.91, "oi_net": 6.53, "oi_a": -83.76, "oi_l": -90.28, "reserves": -42.94, "eo": -22.98, "fa": 194.63}, "2023Q4": {"ca": 241.06, "goods": 237.58, "goods_x": 1722.49, "goods_m": 1484.91, "services": -78.22, "primary": 102.15, "secondary": -20.45, "ka": 0.39, "fa_incl_res": 200.86, "di_net": 110.28, "di_a": 162.11, "di_l": 51.82, "pi_net": 19.38, "pi_a": 96.58, "pi_a_eq": 79.06, "pi_a_debt": 17.52, "pi_l": 77.2, "pi_l_eq": 32.87, "pi_l_debt": 44.34, "deriv": 14.7, "oi_net": 33.78, "oi_a": -8.1, "oi_l": -41.88, "reserves": 22.72, "eo": -40.6, "fa": 178.14}, "2024Q1": {"ca": 181.41, "goods": 223.59, "goods_x": 1672.65, "goods_m": 1449.06, "services": -83.81, "primary": 62.79, "secondary": -21.17, "ka": 0.82, "fa_incl_res": 215.96, "di_net": 80.06, "di_a": 99.83, "di_l": 19.77, "pi_net": 79.14, "pi_a": 234.58, "pi_a_eq": 147.77, "pi_a_debt": 86.81, "pi_l": 155.43, "pi_l_eq": 122.13, "pi_l_debt": 33.3, "deriv": 9.5, "oi_net": 29.4, "oi_a": 65.16, "oi_l": 35.75, "reserves": 17.85, "eo": 33.73, "fa": 198.11}, "2024Q2": {"ca": 234.83, "goods": 288.66, "goods_x": 1778.34, "goods_m": 1489.68, "services": -63.85, "primary": 31.04, "secondary": -21.02, "ka": 2.06, "fa_incl_res": 135.31, "di_net": 146.91, "di_a": 160.73, "di_l": 13.82, "pi_net": 106.92, "pi_a": 161.12, "pi_a_eq": 143.11, "pi_a_debt": 18.01, "pi_l": 54.2, "pi_l_eq": 50.8, "pi_l_debt": 3.4, "deriv": 36.43, "oi_net": -79.62, "oi_a": -55.03, "oi_l": 24.59, "reserves": -75.34, "eo": -101.58, "fa": 210.65}, "2024Q3": {"ca": 262.91, "goods": 288.4, "goods_x": 1795.03, "goods_m": 1506.63, "services": -77.93, "primary": 74.74, "secondary": -22.3, "ka": -0.37, "fa_incl_res": 263.61, "di_net": 59.15, "di_a": 128.87, "di_l": 69.72, "pi_net": 197.18, "pi_a": 247.93, "pi_a_eq": 136.9, "pi_a_debt": 111.03, "pi_l": 50.76, "pi_l_eq": -49.94, "pi_l_debt": 100.69, "deriv": 18.37, "oi_net": -24.85, "oi_a": 69.86, "oi_l": 94.71, "reserves": 13.77, "eo": 1.07, "fa": 249.84}, "2024Q4": {"ca": 320.59, "goods": 308.45, "goods_x": 1793.73, "goods_m": 1485.27, "services": -68.7, "primary": 99.22, "secondary": -18.38, "ka": 0.31, "fa_incl_res": 353.8, "di_net": 82.5, "di_a": 107.82, "di_l": 25.32, "pi_net": 72.87, "pi_a": 26.1, "pi_a_eq": -6.22, "pi_a_debt": 32.31, "pi_l": -46.77, "pi_l_eq": -99.13, "pi_l_debt": 52.36, "deriv": 34.05, "oi_net": 147.94, "oi_a": 61.31, "oi_l": -86.63, "reserves": 16.43, "eo": 32.9, "fa": 337.37}, "2025Q1": {"ca": 194.86, "goods": 220.22, "goods_x": 1647.25, "goods_m": 1427.03, "services": -82.43, "primary": 76.97, "secondary": -19.89, "ka": -0.08, "fa_incl_res": 123.32, "di_net": 53.4, "di_a": 81.36, "di_l": 27.95, "pi_net": 285.81, "pi_a": 345.17, "pi_a_eq": 297.33, "pi_a_debt": 47.83, "pi_l": 59.36, "pi_l_eq": -33.74, "pi_l_debt": 93.1, "deriv": 36.97, "oi_net": -156.1, "oi_a": -148.04, "oi_l": 8.06, "reserves": -96.75, "eo": -71.47, "fa": 220.07}, "2025Q2": {"ca": 283.86, "goods": 358.98, "goods_x": 1774.63, "goods_m": 1415.65, "services": -80.65, "primary": 28.85, "secondary": -23.32, "ka": 1.73, "fa_incl_res": 290.61, "di_net": 89.47, "di_a": 95.77, "di_l": 6.3, "pi_net": 185.51, "pi_a": 322.19, "pi_a_eq": 191.31, "pi_a_debt": 130.88, "pi_l": 136.67, "pi_l_eq": -42.37, "pi_l_debt": 179.05, "deriv": -9.95, "oi_net": 98.43, "oi_a": 177.23, "oi_l": 78.8, "reserves": -72.84, "eo": 5.03, "fa": 363.45}, "2025Q3": {"ca": 360.13, "goods": 375.71, "goods_x": 1862.56, "goods_m": 1486.85, "services": -76.55, "primary": 79.81, "secondary": -18.84, "ka": 0.91, "fa_incl_res": 377.39, "di_net": 54.43, "di_a": 110.22, "di_l": 55.79, "pi_net": 129.58, "pi_a": 296.34, "pi_a_eq": 230.84, "pi_a_debt": 65.5, "pi_l": 166.76, "pi_l_eq": 77.15, "pi_l_debt": 89.61, "deriv": -7.35, "oi_net": 115.66, "oi_a": 94.97, "oi_l": -20.69, "reserves": 85.07, "eo": 16.35, "fa": 292.32}, "2025Q4": {"ca": 391.68, "goods": 425.82, "goods_x": 1904.98, "goods_m": 1479.16, "services": -105.56, "primary": 93.56, "secondary": -22.14, "ka": 0.02, "fa_incl_res": 406.31, "di_net": 56.97, "di_a": 124.97, "di_l": 68.0, "pi_net": 276.44, "pi_a": 439.06, "pi_a_eq": 423.99, "pi_a_debt": 15.07, "pi_l": 162.62, "pi_l_eq": -58.58, "pi_l_debt": 221.2, "deriv": 48.28, "oi_net": -14.61, "oi_a": 74.68, "oi_l": 89.29, "reserves": 39.22, "eo": 14.61, "fa": 367.09}, "2026Q1": {"ca": 743.8, "goods": 742.13, "goods_x": 2307.79, "goods_m": 1565.65, "services": -69.69, "primary": 87.91, "secondary": -16.56, "ka": 0.33, "fa_incl_res": 654.17, "di_net": 96.9, "di_a": 197.4, "di_l": 100.5, "pi_net": 674.0, "pi_a": 261.09, "pi_a_eq": 275.3, "pi_a_debt": -14.21, "pi_l": -412.92, "pi_l_eq": -423.75, "pi_l_debt": 10.83, "deriv": 78.99, "oi_net": -142.49, "oi_a": 27.2, "oi_l": 169.69, "reserves": -53.23, "eo": -89.97, "fa": 707.4}, "2026Q2": {"ca": 1166.3, "goods": 1196.36, "goods_x": 2973.0, "goods_m": 1776.64, "services": -48.03, "primary": 29.14, "secondary": -11.17, "ka": -1.89, "fa_incl_res": 1032.47, "di_net": 128.46, "di_a": 188.07, "di_l": 59.61, "pi_net": 654.82, "pi_a": 180.19, "pi_a_eq": 210.29, "pi_a_debt": -30.1, "pi_l": -474.63, "pi_l_eq": -639.05, "pi_l_debt": 164.42, "deriv": 48.44, "oi_net": 193.46, "oi_a": 373.27, "oi_l": 179.81, "reserves": 7.29, "eo": -131.94, "fa": 1025.18}, "2026Q3": {"ca": 1496.48, "goods": 1499.92, "goods_x": 3359.67, "goods_m": 1859.75, "services": -69.98, "primary": 89.09, "secondary": -22.54, "ka": 1.06, "fa_incl_res": 1348.92, "di_net": 168.68, "di_a": 210.06, "di_l": 41.38, "pi_net": 572.75, "pi_a": 467.91, "pi_a_eq": 323.93, "pi_a_debt": 143.99, "pi_l": -104.84, "pi_l_eq": -82.21, "pi_l_debt": -22.62, "deriv": -28.04, "oi_net": 534.27, "oi_a": 379.57, "oi_l": -154.7, "reserves": 101.26, "eo": -148.63, "fa": 1247.66}}}, "tw": {"latest": "2026Q3", "source": "中央銀行 國際收支新聞稿附表 + 國際收支平衡表季報", "release": "115年第3季國際收支", "page": "https://www.cbc.gov.tw/tw/cp-302-194211-214bc-1.html", "xlsx": "https://www.cbc.gov.tw/tw/dl-229094-d533876b0af640f99cb8a341470327d3.html", "q": {"2023Q1": {"ca": 203, "goods": 123.68, "goods_x": 887.53, "goods_m": 763.85, "services": -16.62, "primary": 107.23, "secondary": -11.29, "ka": -0.08, "fa": 116.77, "di_net": 34.19, "di_a": 56, "di_l": 21.81, "pi_net": 185.78, "pi_a": 265.82, "pi_l": 80.04, "deriv": 5.47, "oi_net": -108.67, "oi_a": -171.49, "oi_l": -62.82, "reserves": 47.16, "flag": "r", "eo": -38.99, "fa_incl_res": 163.93, "pi_a_eq": 53.9, "pi_a_debt": 211.92, "pi_l_debt": -3.33, "pi_l_eq": 83.37, "split_src": "seed"}, "2023Q2": {"ca": 253.49, "goods": 225.07, "goods_x": 948.09, "goods_m": 723.02, "services": -23.45, "primary": 64.15, "secondary": -12.28, "ka": 0.01, "fa": 219.26, "di_net": 9.43, "di_a": 29.86, "di_l": 20.43, "pi_net": 145.88, "pi_a": 192.71, "pi_l": 46.83, "deriv": -0.48, "oi_net": 64.43, "oi_a": 119.25, "oi_l": 54.82, "reserves": 52.23, "flag": "r", "eo": 17.99, "fa_incl_res": 271.49, "pi_a_eq": 27.35, "pi_a_debt": 165.36, "pi_l_debt": -0.81, "pi_l_eq": 47.64, "split_src": "seed"}, "2023Q3": {"ca": 264.87, "goods": 313.12, "goods_x": 1016.53, "goods_m": 703.41, "services": -43.15, "primary": 7.18, "secondary": -12.28, "ka": -0.28, "fa": 243.05, "di_net": 55.46, "di_a": 61.76, "di_l": 6.3, "pi_net": 329.85, "pi_a": 155.52, "pi_l": -174.33, "deriv": 8.73, "oi_net": -150.99, "oi_a": -164.21, "oi_l": -13.22, "reserves": 10.13, "flag": "r", "eo": -11.41, "fa_incl_res": 253.18, "pi_a_eq": 57.14, "pi_a_debt": 98.38, "pi_l_debt": 1.31, "pi_l_eq": -175.64, "split_src": "pdf"}, "2023Q4": {"ca": 349.17, "goods": 302.39, "goods_x": 994.74, "goods_m": 692.35, "services": -19.22, "primary": 79.88, "secondary": -13.88, "ka": -0.03, "fa": 284.49, "di_net": 83.51, "di_a": 99.88, "di_l": 16.37, "pi_net": 5.36, "pi_a": 105.15, "pi_l": 99.79, "deriv": -3.22, "oi_net": 198.84, "oi_a": 151.23, "oi_l": -47.61, "reserves": 33.9, "flag": "r", "eo": -30.75, "fa_incl_res": 318.39, "pi_a_eq": 26.41, "pi_a_debt": 78.74, "pi_l_debt": 4.43, "pi_l_eq": 95.36, "split_src": "pdf"}, "2024Q1": {"ca": 309.38, "goods": 248.21, "goods_x": 969.67, "goods_m": 721.46, "services": -23.47, "primary": 96.58, "secondary": -11.94, "ka": -0.04, "fa": 293.16, "di_net": 22.69, "di_a": 35.76, "di_l": 13.07, "pi_net": 222.96, "pi_a": 253.31, "pi_l": 30.35, "deriv": 5.07, "oi_net": 42.44, "oi_a": -21.77, "oi_l": -64.21, "reserves": -3.26, "flag": "r", "eo": -19.44, "fa_incl_res": 289.9, "pi_a_eq": 55.28, "pi_a_debt": 198.03, "pi_l_debt": -3.37, "pi_l_eq": 33.72, "split_src": "pdf"}, "2024Q2": {"ca": 238.31, "goods": 215.74, "goods_x": 1016.8, "goods_m": 801.06, "services": -42.97, "primary": 76.32, "secondary": -10.78, "ka": 0.11, "fa": 141.95, "di_net": 65.6, "di_a": 107.3, "di_l": 41.7, "pi_net": 142.23, "pi_a": 160.74, "pi_l": 18.51, "deriv": 2.73, "oi_net": -68.61, "oi_a": -86.62, "oi_l": -18.01, "reserves": 54.58, "flag": "r", "eo": -41.89, "fa_incl_res": 196.53, "pi_a_eq": 64.04, "pi_a_debt": 96.7, "pi_l_debt": 2.83, "pi_l_eq": 15.68, "split_src": "pdf"}, "2024Q3": {"ca": 257.69, "goods": 283.84, "goods_x": 1094.59, "goods_m": 810.75, "services": -39.9, "primary": 24.56, "secondary": -10.81, "ka": -0.04, "fa": 211.32, "di_net": 80.26, "di_a": 106.79, "di_l": 26.53, "pi_net": 221.39, "pi_a": 64.94, "pi_l": -156.45, "deriv": -2.82, "oi_net": -87.51, "oi_a": 16.02, "oi_l": 103.53, "reserves": 16.1, "flag": "r", "eo": -30.23, "fa_incl_res": 227.42, "pi_a_eq": 41.38, "pi_a_debt": 23.56, "pi_l_debt": 10.69, "pi_l_eq": -167.14, "split_src": "pdf"}, "2024Q4": {"ca": 346.16, "goods": 262.16, "goods_x": 1085.44, "goods_m": 823.28, "services": -18.83, "primary": 116.49, "secondary": -13.66, "ka": -0.05, "fa": 307.39, "di_net": 40.65, "di_a": 70.27, "di_l": 29.62, "pi_net": 250.73, "pi_a": 184.75, "pi_l": -65.98, "deriv": 4.25, "oi_net": 11.76, "oi_a": 74.45, "oi_l": 62.69, "reserves": 41.38, "flag": "r", "eo": 2.66, "fa_incl_res": 348.77, "pi_a_eq": 109.28, "pi_a_debt": 75.47, "pi_l_debt": 5.21, "pi_l_eq": -71.19, "split_src": "pdf"}, "2025Q1": {"ca": 299.39, "goods": 270.4, "goods_x": 1184.04, "goods_m": 913.64, "services": -31.35, "primary": 71.67, "secondary": -11.33, "ka": -0.1, "fa": 275.5, "di_net": 40.43, "di_a": 75.72, "di_l": 35.29, "pi_net": 317.35, "pi_a": 122.26, "pi_l": -195.09, "deriv": 2.95, "oi_net": -85.23, "oi_a": 0.39, "oi_l": 85.62, "reserves": -0.87, "flag": "r", "eo": -24.66, "fa_incl_res": 274.63, "pi_a_eq": 49.58, "pi_a_debt": 72.68, "pi_l_debt": 7.52, "pi_l_eq": -202.61, "split_src": "pdf"}, "2025Q2": {"ca": 367.82, "goods": 367.02, "goods_x": 1423.74, "goods_m": 1056.72, "services": -44.79, "primary": 65.55, "secondary": -19.96, "ka": -0.03, "fa": 185.07, "di_net": 160.13, "di_a": 189.97, "di_l": 29.84, "pi_net": -209.83, "pi_a": -69.89, "pi_l": 139.94, "deriv": -13.4, "oi_net": 248.17, "oi_a": 280.3, "oi_l": 32.13, "reserves": 160.02, "flag": "r", "eo": -22.7, "fa_incl_res": 345.09, "pi_a_eq": 6.23, "pi_a_debt": -76.12, "pi_l_debt": -1.42, "pi_l_eq": 141.36, "split_src": "pdf"}, "2025Q3": {"ca": 467.48, "goods": 500.1, "goods_x": 1525.48, "goods_m": 1025.38, "services": -35.82, "primary": 28.62, "secondary": -25.42, "ka": -0.05, "fa": 374.22, "di_net": 93.09, "di_a": 99.25, "di_l": 6.16, "pi_net": 105.1, "pi_a": 158.75, "pi_l": 53.65, "deriv": -7.29, "oi_net": 183.32, "oi_a": 133.56, "oi_l": -49.76, "reserves": 51.16, "flag": "r", "eo": -42.05, "fa_incl_res": 425.38, "pi_a_eq": 46.11, "pi_a_debt": 112.64, "pi_l_debt": -3.75, "pi_l_eq": 57.4, "split_src": "pdf"}, "2025Q4": {"ca": 696.9, "goods": 633.73, "goods_x": 1696.62, "goods_m": 1062.89, "services": -24.32, "primary": 105.76, "secondary": -18.27, "ka": 0.18, "fa": 734.02, "di_net": 49.79, "di_a": 88.76, "di_l": 38.97, "pi_net": 323.05, "pi_a": 168.45, "pi_l": -154.6, "deriv": -5.1, "oi_net": 366.28, "oi_a": 291.51, "oi_l": -74.77, "reserves": -9.96, "flag": "r", "eo": 26.98, "fa_incl_res": 724.06, "pi_a_eq": 81.3, "pi_a_debt": 87.15, "pi_l_debt": 19.72, "pi_l_eq": -174.32, "split_src": "pdf"}, "2026Q1": {"ca": 625.86, "goods": 584.03, "goods_x": 1798.72, "goods_m": 1214.69, "services": -36.65, "primary": 92.33, "secondary": -13.85, "ka": -0.04, "fa": 642.39, "di_net": 73.34, "di_a": 100.49, "di_l": 27.15, "pi_net": 415.78, "pi_a": 161.34, "pi_l": -254.44, "deriv": -2.32, "oi_net": 155.59, "oi_a": 283.83, "oi_l": 128.24, "reserves": -46.55, "flag": "r", "eo": -29.98, "fa_incl_res": 595.84, "pi_a_eq": 83.48, "pi_a_debt": 77.86, "pi_l_debt": 2.17, "pi_l_eq": -256.61, "split_src": "pdf"}, "2026Q2": {"ca": 575.52, "goods": 520.16, "goods_x": 2047.17, "goods_m": 1527.01, "services": -25.02, "primary": 95.13, "secondary": -14.75, "ka": -0.03, "fa": 522.51, "di_net": 84.33, "di_a": 110.37, "di_l": 26.04, "pi_net": 43.18, "pi_a": 62.17, "pi_l": 18.99, "deriv": -88.32, "oi_net": 483.32, "oi_a": 369.91, "oi_l": -113.41, "reserves": 7.86, "flag": "r", "eo": -45.12, "fa_incl_res": 530.37, "pi_a_eq": 4.69, "pi_a_debt": 57.48, "pi_l_debt": 25.31, "pi_l_eq": -6.32, "split_src": "pdf"}, "2026Q3": {"ca": 687.85, "goods": 709.51, "goods_x": 2258.22, "goods_m": 1548.71, "services": -27.89, "primary": 28.93, "secondary": -22.7, "ka": -0.02, "fa": 622.1, "di_net": 112.02, "di_a": 155.13, "di_l": 43.11, "pi_net": 191.82, "pi_a": 135.2, "pi_l": -56.62, "deriv": 7.27, "oi_net": 310.99, "oi_a": 386.03, "oi_l": 75.04, "reserves": 30.95, "flag": "p", "eo": -34.78, "fa_incl_res": 653.05, "pi_a_eq": 55.73, "pi_a_debt": 79.47, "pi_l_debt": 49.77, "pi_l_eq": -106.39, "split_src": "pdf"}}}, "fx": {"source": "FRED (Fed H.10 noon buying rates): DEXKOUS, DEXTAUS", "KRW": {"2023Q1": {"avg": 1276.335, "end": 1303.8, "last_date": "2023-03-31", "n": 62}, "2023Q2": {"avg": 1315.682, "end": 1317.8, "last_date": "2023-06-30", "n": 63}, "2023Q3": {"avg": 1313.187, "end": 1347.86, "last_date": "2023-09-29", "n": 63}, "2023Q4": {"avg": 1321.846, "end": 1290.97, "last_date": "2023-12-29", "n": 61}, "2024Q1": {"avg": 1329.613, "end": 1347.08, "last_date": "2024-03-29", "n": 62}, "2024Q2": {"avg": 1370.139, "end": 1376.55, "last_date": "2024-06-28", "n": 63}, "2024Q3": {"avg": 1355.481, "end": 1314.94, "last_date": "2024-09-30", "n": 64}, "2024Q4": {"avg": 1398.668, "end": 1477.86, "last_date": "2024-12-31", "n": 62}, "2025Q1": {"avg": 1452.006, "end": 1474.44, "last_date": "2025-03-31", "n": 61}, "2025Q2": {"avg": 1399.823, "end": 1353.5, "last_date": "2025-06-30", "n": 63}, "2025Q3": {"avg": 1386.945, "end": 1404.63, "last_date": "2025-09-30", "n": 64}, "2025Q4": {"avg": 1448.764, "end": 1444.55, "last_date": "2025-12-31", "n": 62}, "2026Q1": {"avg": 1465.57, "end": 1523.5, "last_date": "2026-03-31", "n": 61}, "2026Q2": {"avg": 1500.479, "end": 1548.78, "last_date": "2026-06-30", "n": 63}, "2026Q3": {"avg": 1417.239, "end": 1355.91, "last_date": "2026-09-30", "n": 64}, "2026Q4": {"avg": 1339.197, "end": 1343.12, "last_date": "2026-11-23", "n": 36}}, "TWD": {"2023Q1": {"avg": 30.393, "end": 30.48, "last_date": "2023-03-31", "n": 62}, "2023Q2": {"avg": 30.712, "end": 31.14, "last_date": "2023-06-30", "n": 63}, "2023Q3": {"avg": 31.696, "end": 32.24, "last_date": "2023-09-29", "n": 63}, "2023Q4": {"avg": 31.818, "end": 30.62, "last_date": "2023-12-29", "n": 61}, "2024Q1": {"avg": 31.446, "end": 31.93, "last_date": "2024-03-29", "n": 62}, "2024Q2": {"avg": 32.345, "end": 32.45, "last_date": "2024-06-28", "n": 63}, "2024Q3": {"avg": 32.289, "end": 31.65, "last_date": "2024-09-30", "n": 64}, "2024Q4": {"avg": 32.335, "end": 32.79, "last_date": "2024-12-31", "n": 62}, "2025Q1": {"avg": 32.892, "end": 33.19, "last_date": "2025-03-31", "n": 61}, "2025Q2": {"avg": 30.877, "end": 29.18, "last_date": "2025-06-30", "n": 63}, "2025Q3": {"avg": 29.945, "end": 30.46, "last_date": "2025-09-30", "n": 64}, "2025Q4": {"avg": 31.023, "end": 31.37, "last_date": "2025-12-31", "n": 62}, "2026Q1": {"avg": 31.63, "end": 32.05, "last_date": "2026-03-31", "n": 61}, "2026Q2": {"avg": 31.603, "end": 31.85, "last_date": "2026-06-30", "n": 63}, "2026Q3": {"avg": 31.996, "end": 31.85, "last_date": "2026-09-30", "n": 64}, "2026Q4": {"avg": 32.521, "end": 32.87, "last_date": "2026-11-23", "n": 36}}}};
+const C = {kr:{name:'韓國',cur:'KRW',fx:'韓元',unit:'KRW/USD'},tw:{name:'台灣',cur:'TWD',fx:'新台幣',unit:'TWD/USD'}};
+const ROWS = [
+ ['ca','經常帳',0,null],
+ ['goods','商品貿易',1,'ca'],['goods_x','出口',2,'goods'],['goods_m','進口',2,'goods'],
+ ['services','服務',1,'ca'],['primary','初次所得（投資收益等）',1,'ca'],['secondary','二次所得（移轉）',1,'ca'],
+ ['ka','資本帳',0,null],
+ ['fa','金融帳（不含準備），正 = 淨流出',0,null],
+ ['di_net','直接投資淨額',1,'fa'],['di_a','資產：本國對外直接投資',2,'di_net'],['di_l','負債：外人來台／來韓直接投資',2,'di_net'],
+ ['pi_net','證券投資淨額',1,'fa'],
+ ['pi_a','資產：本國買外國證券',2,'pi_net'],['pi_a_eq','股權和投資基金',3,'pi_a'],['pi_a_debt','債務證券',3,'pi_a'],
+ ['pi_l','負債：外資買本國證券',2,'pi_net'],['pi_l_eq','股權（外資買賣股票）',3,'pi_l'],['pi_l_debt','債務證券',3,'pi_l'],
+ ['deriv','衍生金融商品淨額',1,'fa'],
+ ['oi_net','其他投資淨額（存放款、貿易信用）',1,'fa'],['oi_a','資產',2,'oi_net'],['oi_l','負債',2,'oi_net'],
+ ['eo','誤差與遺漏',0,null],
+ ['reserves','準備資產變動，正 = 央行增持',0,null],
+ ['basic','基本收支（經常帳 + 資本帳 − 直接投資淨額）',0,null,'der'],
+ ['supply','民間美元淨供給（經常帳 + 資本帳 − 金融帳）',0,null,'der'],
+ ['fx_avg','匯率季平均',0,null,'fx'],['fx_end','匯率季底',0,null,'fx'],['fx_chg','季平均變動 %（+ 為升值）',0,null,'fx']];
+const label = (c,k,l)=> c==='tw' ? l.replace('來台／來韓','來台') : l.replace('來台／來韓','來韓');
+const esc = s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+// derived series
+for (const c of ['kr','tw']) {
+  const qs = Object.keys(D[c].q), fx = D.fx[C[c].cur];
+  qs.forEach((t,i)=>{ const v=D[c].q[t];
+    v.basic = +(v.ca+v.ka-v.di_net).toFixed(2); v.supply = +(v.ca+v.ka-v.fa).toFixed(2);
+    v.fx_avg = fx[t]?.avg; v.fx_end = fx[t]?.end;
+    v.fx_chg = i && fx[qs[i-1]] ? +((fx[qs[i-1]].avg/fx[t].avg-1)*100).toFixed(2) : null; });
+}
+const fmt = (v,k)=> v==null||isNaN(v) ? '' : k==='fx_chg' ? (v>0?'+':'')+v.toFixed(1) : k.startsWith('fx') ? v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : (Math.round(v)||0).toLocaleString('en-US');
+const corr = (a,b)=>{const p=a.map((x,i)=>[x,b[i]]).filter(([x,y])=>x!=null&&y!=null);const n=p.length;if(n<5)return null;
+  const mx=p.reduce((s,[x])=>s+x,0)/n,my=p.reduce((s,[,y])=>s+y,0)/n;let sxy=0,sx=0,sy=0;for(const[x,y]of p){sxy+=(x-mx)*(y-my);sx+=(x-mx)**2;sy+=(y-my)**2}return sx&&sy?sxy/Math.sqrt(sx*sy):null};
+const qlab = t=>t.replace('Q',' Q');
+
+// header
+const L = {kr:D.kr.latest,tw:D.tw.latest};
+const qsAll = Object.keys(D.kr.q);
+const sumYr = (c,k,y)=>Object.entries(D[c].q).filter(([t])=>t.startsWith(y)).reduce((s,[,v])=>s+v[k],0);
+document.getElementById('title').textContent='順差越來越大，美元卻多半再流出去：韓國、台灣國際收支與匯率（'+qsAll[0].replace('Q',' Q')+'–'+L.kr.replace('Q',' Q')+'）';
+document.getElementById('meta').textContent='韓國最新 '+qlab(L.kr)+'、台灣最新 '+qlab(L.tw)+'（'+(D.tw.q[L.tw].flag==='p'?'初步統計':'')+'）· 匯率至 '+D.fx.KRW[Object.keys(D.fx.KRW).pop()].last_date+' · 資料抓取 '+D.fetched_at.slice(0,10);
+{ const k=D.kr.q[L.kr], t=D.tw.q[L.tw];
+  document.getElementById('lede').textContent=
+   `兩國經常帳順差從 2025 Q4 起跳升（${qlab(L.kr)} 韓國 ${fmt(k.ca,'ca')} 億美元、台灣 ${fmt(t.ca,'ca')} 億美元，主要來自商品出口），但本幣並沒有等比例升值：順差大部分被民間的對外投資（證券投資資產、其他投資資產）和外資賣超本國股票抵銷，剩下的才由央行吸收成準備資產。看匯率時，關鍵是「經常帳順差 − 民間資金淨流出」這一段，而不是順差本身。`; }
+document.getElementById('tiles').innerHTML=['kr','tw'].map(c=>{const t=L[c],v=D[c].q[t];
+  const it=[['經常帳',v.ca,'ca'],['民間資金淨流出',v.fa,'fa'],['外資買賣股票',v.pi_l_eq,'x'],['本國買外國證券',v.pi_a,'x'],['準備資產變動',v.reserves,'x'],[C[c].fx+'季變動',v.fx_chg,'fx_chg']];
+  return `<div class="tile"><h3>${C[c].name} ${qlab(t)}${v.flag==='p'?' <span class="flag">p</span>':''}</h3><div class="kv">${it.map(([n,x,k])=>`<div>${n}<b>${fmt(x,k)}${k==='fx_chg'?'<small> %</small>':''}</b></div>`).join('')}</div>
+   <div class="sub" style="margin-top:8px">${C[c].unit} 季平均 ${fmt(v.fx_avg,'fx_avg')}，季底 ${fmt(v.fx_end,'fx_end')}。單位：億美元，資產／負債正值 = 增加。</div></div>`}).join('');
+
+// chart 1: diverging stacked bars
+const SER = [['ca','經常帳','--s1',v=>v.ca],['di','直接投資（淨流入為正）','--s2',v=>-v.di_net],['pi','證券投資（淨流入為正）','--s3',v=>-v.pi_net],
+  ['oi','其他投資（淨流入為正）','--s4',v=>-v.oi_net],['ot','衍生、資本帳、誤差','--s5',v=>v.ka-v.deriv+v.eo]];
+document.getElementById('lg1').innerHTML=SER.map(s=>`<span><i style="background:var(${s[2]})"></i>${s[1]}</span>`).join('')+'<span><i class="dot"></i>準備資產變動（= 加總）</span>';
+let cur='kr';
+const nice=(lo,hi,n)=>{const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/n)));const m=[1,2,2.5,5,10].map(x=>x*st).find(x=>(hi-lo)/x<=n);return{st:m,lo:Math.floor(lo/m)*m,hi:Math.ceil(hi/m)*m}};
+function tipAt(tip,box,x,y,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,W=box.clientWidth;tip.style.left=Math.min(Math.max(0,x+12),W-w)+'px';tip.style.top=Math.max(0,y-10)+'px'}
+const s1=document.getElementById('s1'),s2=document.getElementById('s2');
+function geom(svg){const W=svg.clientWidth,H=svg.clientHeight,narrow=W<520;return{W,H,narrow,ml:narrow?40:56,mr:8}}
+function draw1(){
+  const {W,H,narrow,ml,mr}=geom(s1);const mt=10,mb=26;const qs=Object.keys(D[cur].q),n=qs.length;
+  let lo=0,hi=0;const st=qs.map(t=>{const v=D[cur].q[t];let p=0,m=0;const seg=SER.map(s=>{const x=s[3](v);const r=x>=0?[p,p+=x]:[m,m+=x];return{s,x,r}});lo=Math.min(lo,m,v.reserves);hi=Math.max(hi,p,v.reserves);return{t,v,seg}});
+  const sc=nice(lo,hi,narrow?5:7);const y=x=>mt+(sc.hi-x)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n,bar=Math.max(4,Math.min(34,bw*.62));
+  let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)" ${x===0?'stroke="var(--muted)"':''}/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${Math.round(x).toLocaleString('en-US')}</text>`;
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  st.forEach((d,i)=>{const cx=ml+bw*(i+.5);
+    d.seg.forEach(({s,x,r})=>{if(Math.abs(x)<.5)return;const y0=y(Math.max(...r)),h=Math.max(1,Math.abs(y(r[0])-y(r[1]))-2);g+=`<rect x="${cx-bar/2}" y="${y0+1}" width="${bar}" height="${h}" rx="3" fill="var(${s[2]})"/>`});
+    g+=`<circle cx="${cx}" cy="${y(d.v.reserves)}" r="4.5" fill="var(--dot)" stroke="var(--panel)" stroke-width="2"/>`;
+    if(!narrow||i%2===0)g+=`<text x="${cx}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow?d.t.slice(2):d.t}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${cx-bw/2}" y="${mt}" width="${bw}" height="${H-mt-mb}" fill="transparent"/>`});
+  s1.innerHTML=g;
+  s1.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const d=st[+r.dataset.i],b=s1.getBoundingClientRect();
+    tipAt(document.getElementById('t1'),s1,e.clientX-b.left,e.clientY-b.top,`<b>${C[cur].name} ${qlab(d.t)}</b><table>${d.seg.map(({s,x})=>`<tr><td>${s[1]}</td><td>${fmt(x,'x')}</td></tr>`).join('')}<tr><td><b>準備資產變動</b></td><td><b>${fmt(d.v.reserves,'x')}</b></td></tr><tr><td>${C[cur].fx}季變動</td><td>${fmt(d.v.fx_chg,'fx_chg')} %</td></tr></table>`)};
+    r.onmouseleave=()=>document.getElementById('t1').style.display='none'});
+}
+function draw2(){
+  const {W,H,narrow,ml,mr}=geom(s2);const mt=16,mb=26;const qs=Object.keys(D[cur].q),n=qs.length;const vs=qs.map(t=>D[cur].q[t]);
+  const a=vs.map(v=>v.fx_avg);const lo=Math.min(...a),hi=Math.max(...a),pad=(hi-lo)*.12;const sc=nice(lo-pad,hi+pad,4);
+  const y=x=>mt+(x-sc.lo)/(sc.hi-sc.lo)*(H-mt-mb);const bw=(W-ml-mr)/n;const X=i=>ml+bw*(i+.5);
+  let g='';for(let x=sc.lo;x<=sc.hi+1e-9;x+=sc.st)g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(x)}" y2="${y(x)}" stroke="var(--grid)"/><text x="${ml-6}" y="${y(x)+4}" font-size="11" fill="var(--muted)" text-anchor="end">${cur==='tw'?x.toFixed(1):Math.round(x)}</text>`;
+  g+=`<path d="${a.map((v,i)=>(i?'L':'M')+X(i)+','+y(v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  vs.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${y(v.fx_avg)}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
+    if(i&&(!narrow||Math.abs(v.fx_chg)>=2))g+=`<text x="${X(i)}" y="${y(v.fx_avg)-9}" font-size="10.5" text-anchor="middle" fill="${v.fx_chg>=0?'var(--pos)':'var(--neg)'}">${fmt(v.fx_chg,'fx_chg')}</text>`;
+    if(!narrow||i%2===0)g+=`<text x="${X(i)}" y="${H-8}" font-size="11" fill="var(--muted)" text-anchor="middle">${narrow?qs[i].slice(2):qs[i]}</text>`;
+    g+=`<rect class="hit" data-i="${i}" x="${X(i)-bw/2}" y="0" width="${bw}" height="${H-mb}" fill="transparent"/>`});
+  s2.innerHTML=g;
+  s2.querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const i=+r.dataset.i,v=vs[i],b=s2.getBoundingClientRect();
+    tipAt(document.getElementById('t2'),s2,e.clientX-b.left,e.clientY-b.top,`<b>${qlab(qs[i])}</b><table><tr><td>季平均</td><td>${fmt(v.fx_avg,'fx_avg')}</td></tr><tr><td>季底</td><td>${fmt(v.fx_end,'fx_end')}</td></tr><tr><td>季變動</td><td>${fmt(v.fx_chg,'fx_chg')} %</td></tr></table>`)};
+    r.onmouseleave=()=>document.getElementById('t2').style.display='none'});
+}
+const ro1=new ResizeObserver(draw1);ro1.observe(s1);const ro2=new ResizeObserver(draw2);ro2.observe(s2);
+
+// table
+const open=new Set(['ca','fa','pi_net','pi_l']);
+function drawT(){
+  const qs=Object.keys(D[cur].q),vs=qs.map(t=>D[cur].q[t]),last4=qs.slice(-4),chg=vs.map(v=>v.fx_chg);
+  const kids=k=>ROWS.some(r=>r[3]===k);
+  const vis=r=>{let p=r[3];while(p){if(!open.has(p))return false;p=ROWS.find(x=>x[0]===p)[3]}return true};
+  let h=`<thead><tr><th>項目（億美元）</th>${qs.map(t=>`<th>${t}${D[cur].q[t].flag==='p'?'<span class="flag"> p</span>':''}</th>`).join('')}<th class="sep">近4季合計</th><th title="與匯率季平均變動 % 的相關係數">r 對匯率</th></tr></thead><tbody>`;
+  for(const r of ROWS){if(!vis(r))continue;const [k,l,lv,,kind]=r;
+    const row=vs.map(v=>v[k]);const s4=kind==='fx'?null:last4.reduce((s,t)=>s+D[cur].q[t][k],0);
+    const rr=kind==='fx'?null:corr(row,chg);
+    h+=`<tr class="l${lv} ${kind||''}"><td style="padding-left:${8+lv*16}px">${kids(k)?`<button class="tg" data-k="${k}" aria-expanded="${open.has(k)}">${open.has(k)?'▾':'▸'}</button>`:''}${esc(k==='fx_avg'||k==='fx_end'?l+'（'+C[cur].unit+'）':label(cur,k,l))}</td>`+
+      row.map(x=>`<td class="${x<0&&!k.startsWith('fx_')?'n':''}${k==='fx_chg'&&x<0?'n':''}">${fmt(x,k)}</td>`).join('')+
+      `<td class="sep ${s4<0?'n':''}">${s4==null?'':fmt(s4,k)}</td><td>${rr==null?'':rr.toFixed(2)}</td></tr>`}
+  const tb=document.getElementById('tbl');tb.innerHTML=h+'</tbody>';
+  tb.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k;open.has(k)?open.delete(k):open.add(k);drawT()});
+  document.getElementById('tt').textContent=C[cur].name+' 國際收支主要項目（按季）';
+}
+document.getElementById('ex').onclick=()=>{ROWS.forEach(r=>open.add(r[0]));drawT()};
+document.getElementById('co').onclick=()=>{open.clear();drawT()};
+
+function setC(c){cur=c;for(const b of document.querySelectorAll('.switch button'))b.setAttribute('aria-pressed',b.dataset.c===c);
+  document.getElementById('c1t').textContent=C[c].name+'：美元從哪裡來、往哪裡去';
+  document.getElementById('c2t').textContent=C[c].fx+'兌美元（'+C[c].unit+'）';draw1();draw2();drawT()}
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.dataset.c)}catch(e){}setC(b.dataset.c)});
+const fromHash=()=>setC(location.hash==='#tw'?'tw':'kr');window.addEventListener('hashchange',fromHash);fromHash();
+document.getElementById('src').textContent='資料來源：韓國 — '+D.kr.source+'；台灣 — '+D.tw.source+'（'+D.tw.release+'）；匯率 — '+D.fx.source+'。';
+}
+</script>
+</body>
+</html>
