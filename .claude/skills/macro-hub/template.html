@@ -47,6 +47,21 @@ section h2 { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin
 .chart .lbl { font-size: 11.5px; color: var(--muted); }
 .chart svg { width: 100%; height: 64px; display: block; overflow: visible; }
 .chart .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card.wide { grid-column: 1 / -1; }
+.card.wide .figs { max-width: 720px; }
+.lc { display: flex; flex-direction: column; gap: 4px; }
+.lc .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 11.5px; color: var(--muted); }
+.lc .legend { display: flex; gap: 12px; }
+.lc .sw { display: inline-block; width: 14px; height: 0; vertical-align: middle; margin-right: 4px; border-top: 2px solid var(--accent); }
+.lc .sw.thin { border-top: 1.5px solid var(--bar); opacity: .7; }
+.lc .read { font-variant-numeric: tabular-nums; color: var(--ink); min-height: 1.5em; }
+.lc .plot { position: relative; height: 200px; margin-left: 34px; }
+.lc .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.lc .yl { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); font-size: 11px; color: var(--muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lc .xl { position: relative; height: 16px; margin-left: 34px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lc .xl span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lc .cross { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--muted); display: none; pointer-events: none; }
 .desc { margin: 0; font-size: 12.5px; color: var(--muted); }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--muted);
   border-top: 1px solid var(--line); padding-top: 8px; }
@@ -62,8 +77,8 @@ section h2 { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin
   </header>
   <div id="groups"></div>
   <div class="howto">
-    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新 CPI</code>、<code>更新零售銷售</code>、<code>更新耐久財</code>、<code>更新 GDP</code>，各網頁和這個入口頁的網址都不會變。</div>
-    <div>數字為季調後資料；P 代表最新一期含初值，之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
+    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新初領失業金</code>、<code>更新 CPI</code>、<code>更新零售銷售</code>、<code>更新耐久財</code>、<code>更新 GDP</code>，各網頁和這個入口頁的網址都不會變。</div>
+    <div>數字為季調後資料；P 代表最新一期含初值（初領失業金最新一週為預估值，下週修正），之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
   </div>
 </div>
 <script>
@@ -77,10 +92,10 @@ const fmtNum = (v, f) => {
 function figure(f) {
   let s = fmtNum(f.v, f.fmt);
   if (f.sign && f.v != null && Math.round(f.v) > 0) s = "+" + s;
-  if (f.fmt === "k0") s += "k";
+  if (f.fmt[0] === "k") s += "k";
   if (f.unit && f.unit !== "$") s += f.unit;
   if (f.unit === "$") s = "$" + s;
-  const d = f.fmt === "k0" ? 0 : +f.fmt.slice(1);
+  const d = +f.fmt.slice(1);
   const neg = f.v != null && Math.round(f.v * 10 ** d) < 0;
   return `<div class="fig"><div class="k">${f.k}</div><div class="v${neg ? " neg" : ""}">${s}</div>` +
          `<div class="n">${f.note || "&nbsp;"}</div></div>`;
@@ -116,12 +131,66 @@ function chart(c) {
          `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${c.label}">${svg}</svg>` +
          `<div class="axis"><span>${lab(pts[0][0])}</span><span>${lab(pts[n - 1][0])}</span></div></div>`;
 }
+// Wide line chart (weekly series): several lines on a shared y axis, year ticks, hover readout.
+function lineChart(c, id) {
+  const W = 1000, H = 200, xs = c.x, n = xs.length;
+  const all = c.series.flatMap(s => s.values).filter(v => v != null);
+  if (!all.length) return "";
+  const step = [5, 10, 20, 25, 50, 100].find(s => (Math.max(...all) - Math.min(...all)) / s <= 5) || 100;
+  const lo = Math.floor(Math.min(...all) / step) * step, hi = Math.ceil(Math.max(...all) / step) * step;
+  const x = i => i / (n - 1) * W, y = v => (hi - v) / ((hi - lo) || 1) * H;
+  let svg = "", yl = "", xl = `<span style="left:0;transform:none">${xs[0].slice(0, 4)}</span>`;
+  for (let v = lo; v <= hi + 1e-9; v += step) {
+    svg += `<line x1="0" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" style="stroke:var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    yl += `<span class="yl" style="top:${(y(v) / H * 100).toFixed(2)}%">${v}${c.unit || ""}</span>`;
+  }
+  xs.forEach((w, i) => {
+    if (i && w.slice(0, 4) !== xs[i - 1].slice(0, 4)) {
+      svg += `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="0" y2="${H}" style="stroke:var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      xl += `<span style="left:${(i / (n - 1) * 100).toFixed(2)}%">${w.slice(0, 4)}</span>`;
+    }
+  });
+  c.series.forEach(s => {
+    const d = s.values.map((v, i) => v == null ? "" : `${i && s.values[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    svg += s.style === "bold"
+      ? `<path d="${d}" style="fill:none;stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+      : `<path d="${d}" style="fill:none;stroke:var(--bar);opacity:.7" stroke-width="1.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  });
+  const legend = c.series.map(s => `<span><i class="sw ${s.style === "bold" ? "" : "thin"}"></i>${s.name}</span>`).join("");
+  return `<div class="lc" data-lc="${id}"><div class="head"><span>${c.label}</span><span class="legend">${legend}</span></div>
+    <div class="read">&nbsp;</div>
+    <div class="plot">${yl}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${c.label}">${svg}</svg><div class="cross"></div></div>
+    <div class="xl">${xl}</div></div>`;
+}
+const LINE_CHARTS = [];
+function readout(c, i) {
+  const w = c.x[i].replaceAll("-", "/");
+  return `${w} 當週　` + c.series.map(s => `${s.name} ${s.values[i] == null ? "—" : fmtNum(s.values[i], s.style === "bold" ? "k2" : "k0") + "k"}`).join("　");
+}
+function wireLineCharts() {
+  document.querySelectorAll("[data-lc]").forEach(el => {
+    const c = LINE_CHARTS[+el.dataset.lc], plot = el.querySelector(".plot"), cross = el.querySelector(".cross"), read = el.querySelector(".read");
+    const n = c.x.length, show = i => {
+      cross.style.left = `${(i / (n - 1) * 100).toFixed(2)}%`;
+      read.textContent = readout(c, i);
+    };
+    const reset = () => { cross.style.display = "none"; read.textContent = "最新 " + readout(c, n - 1); };
+    plot.addEventListener("pointermove", e => {
+      const r = plot.getBoundingClientRect();
+      cross.style.display = "block";
+      show(Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1)))));
+    });
+    plot.addEventListener("pointerleave", reset);
+    reset();
+  });
+}
 function card(c) {
-  const month = c.latest ? `${c.latest.replace("-", "/")}${c.prelim ? " P" : ""}` : "尚無資料";
-  return `<a class="card" href="${c.url}" target="_blank" rel="noopener">
+  const month = c.latest ? `${c.latest.replaceAll("-", "/")}${c.latest.length > 7 ? " 當週" : ""}${c.prelim ? " P" : ""}` : "尚無資料";
+  const ch = !c.chart ? "" : c.chart.type === "lines" ? lineChart(c.chart, LINE_CHARTS.push(c.chart) - 1) : chart(c.chart);
+  return `<a class="card${c.wide ? " wide" : ""}" href="${c.url}" target="_blank" rel="noopener">
     <div class="top"><h3>${c.title}</h3><span class="pill">最新 ${month}</span></div>
     ${c.figures ? `<div class="figs">${c.figures.map(figure).join("")}</div>` : ""}
-    ${c.chart ? chart(c.chart) : ""}
+    ${ch}
     <p class="desc">${c.desc}</p>
     <div class="foot"><span>公布：${c.release}</span><span class="go">開啟網頁 →</span></div>
   </a>`;
@@ -130,9 +199,10 @@ function init() {
   if (!HUB) return;
   document.getElementById("groups").outerHTML = HUB.groups.map(g =>
     `<section><h2>${g}</h2><div class="grid">${HUB.cards.filter(c => c.group === g).map(card).join("")}</div></section>`).join("");
+  wireLineCharts();
   const latestFetch = HUB.cards.map(c => c.fetched).filter(Boolean).sort().pop();
   document.getElementById("sub").textContent =
-    `美國勞動市場、通膨、零售、耐久財與 GDP 的互動網頁，資料來源 BLS、Census、BEA。最近一次更新 ${latestFetch || "—"}。`;
+    `美國勞動市場、通膨、零售、耐久財與 GDP 的互動網頁，資料來源 BLS、DOL、Census、BEA。最近一次更新 ${latestFetch || "—"}。`;
 }
 init();
 </script>

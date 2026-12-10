@@ -183,7 +183,28 @@ def gdp(d: dict) -> dict:
     }
 
 
-KINDS = {"nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
+def claims(d: dict) -> dict:
+    W, I, A = d["weeks"], d["initial"], d["avg4"]
+    yr = next((i for i, w in enumerate(W) if w >= f"{int(W[-1][:4]) - 1}{W[-1][4:]}"), None)
+    return {
+        "latest": W[-1], "prelim": True, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "初領失業金", "v": I[-1] / 1000, "fmt": "k0",
+             "note": f"前週 {I[-2] / 1000:,.0f}k（{(I[-1] - I[-2]) / 1000:+,.0f}k）"},
+            {"k": "4 週平均", "v": A[-1] / 1000 if A[-1] else None, "fmt": "k2",
+             "note": f"前週 {A[-2] / 1000:,.2f}k" if A[-2] else ""},
+            {"k": "一年前同期 4 週平均", "v": A[yr] / 1000 if yr is not None and A[yr] else None, "fmt": "k2",
+             "note": f"{W[yr].replace('-', '/')} 當週" if yr is not None else ""},
+        ],
+        "chart": {"label": "初領失業金人數（千人，季調）", "type": "lines", "unit": "k",
+                  "x": W, "series": [
+                      {"name": "每週", "values": [v / 1000 for v in I], "style": "thin"},
+                      {"name": "4 週平均", "values": [v / 1000 if v else None for v in A], "style": "bold"},
+                  ]},
+    }
+
+
+KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
          "retail": retail, "durable": durable, "gdp": gdp}
 
 
@@ -214,6 +235,8 @@ def main() -> None:
     for p in cfg["pages"]:
         path = ROOT / p["data"]
         card = {k: p[k] for k in ("group", "title", "url", "release", "desc", "skill")}
+        if p.get("wide"):
+            card["wide"] = True
         if path.exists():
             card.update(KINDS[p["kind"]](json.loads(path.read_text(encoding="utf-8"))))
         else:

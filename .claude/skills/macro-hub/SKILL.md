@@ -1,6 +1,6 @@
 ---
 name: macro-hub
-description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP 分組列出各總經儀表板（NFP、時薪、JOLTS、CPI、零售、耐久財、GDP）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-cpi / us-retail / us-durable-goods / us-gdp update, or when a new macro dashboard is added.
+description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP 分組列出各總經儀表板（NFP、時薪、JOLTS、初領失業金、CPI、零售、耐久財、GDP）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-claims / us-cpi / us-retail / us-durable-goods / us-gdp update, or when a new macro dashboard is added.
 ---
 
 # 總經數據入口
@@ -21,6 +21,10 @@ description: 重建並發布「總經數據入口」網頁：依勞動市場 / �
    - 沒有傳 `--current` 時只用 repo 資料，會把線上較新的卡片蓋回舊值（2026-12-03 的 bug）。
 4. 用 Artifact 工具發布 `hub/macro_hub.html`，傳上面的 `url` 更新同一個網址；被拒說有較新版本時，從步驟 2 重做。
 5. 把 `hub/macro_hub.html` 跟資料一起 commit，直接推到 main（見 CLAUDE.md）。
+
+## 寬版卡片
+
+`pages.json` 加 `"wide": true` 的卡片佔滿整列；extractor 回傳 `chart.type = "lines"`（`x` 週序列、`series` 多條線，`style` 為 `bold`／`thin`）會畫成有 y 軸、年份刻度、滑過讀數的大折線圖。初領失業金（us-claims）用這種卡片，沒有獨立網頁，`url` 指向 FRED。
 
 ## 新增一個總經儀表板
 

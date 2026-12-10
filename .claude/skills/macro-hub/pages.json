@@ -39,6 +39,17 @@
       "desc": "職缺、招聘、自願離職、裁員的產業別水準與比率；失業人數 ÷ 職缺；職缺 vs NFP 對照分類。"
     },
     {
+      "kind": "claims",
+      "group": "勞動市場",
+      "title": "美國初領失業金人數",
+      "skill": "us-claims",
+      "url": "https://fred.stlouisfed.org/series/ICSA",
+      "data": "claims/data/claims.json",
+      "release": "每週四 8:30 ET（前一週六止）",
+      "desc": "每週初領失業金人數（季調）與 4 週平均，2023 年起。滑過圖表看各週數值；連結開啟 FRED 原始序列。",
+      "wide": true
+    },
+    {
       "kind": "cpi",
       "group": "通膨",
       "title": "美國 CPI 分項",
