@@ -16,6 +16,8 @@
   --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
   --s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
   --nw:light-dark(#00463c,#7fd3ae)}
+/* label ink inside each series colour */
+:root{--k1:#fff;--k2:#1a1a1a;--k3:#1a1a1a;--k4:#1a1a1a;--k5:#1a1a1a;--k6:#fff;--k7:#fff;--k8:#fff;--knw:light-dark(#fff,#0f1513)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
@@ -41,9 +43,36 @@ main{padding:18px 0 40px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 8px;position:relative}
 .card h2{font:700 18px/1.2 "Inter Tight",Inter,"Noto Sans TC",sans-serif;margin:0}
 .card .u{font-size:13px;color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;font-size:13px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 6px;margin:8px 0 2px;font-size:13px;color:var(--ink);align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend label{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent;user-select:none}
+.legend label:hover{border-color:var(--line2)}
+.legend input{position:absolute;opacity:0;width:1px;height:1px}
+.legend label .bx{width:15px;height:15px;border-radius:4px;border:2px solid var(--c);display:inline-grid;place-items:center;flex:none}
+.legend label .bx::after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(0,-1px);opacity:0}
+.legend input:checked+.bx{background:var(--c)}.legend input:checked+.bx::after{opacity:1}
+.legend input:not(:checked)~.nm{color:var(--muted);text-decoration:line-through}
+.legend input:focus-visible+.bx{outline:2px solid var(--focus);outline-offset:2px}
+.legend .all{display:inline-flex;gap:4px;margin-left:auto}
+.legend .all button{font:500 12.5px Inter,"Noto Sans TC",sans-serif;padding:4px 9px;min-height:30px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
+.legend .all button:hover{border-color:var(--ink)}
+.brk{border-top:1px solid var(--line);margin-top:6px;padding:8px 0 4px;font-size:13px}
+.brk h3{font:600 13.5px/1.35 Inter,"Noto Sans TC",sans-serif;margin:0 0 6px}
+.brk h3 small{font-weight:400;color:var(--muted)}
+.brk .g{display:grid;grid-template-columns:max-content minmax(40px,1fr) max-content;gap:5px 10px;align-items:center}
+.brk .r{display:contents}
+.brk .r.tot>*{border-top:1px solid var(--line);padding-top:4px}
+.brk .r.top .nm{font-weight:700}
+.brk .nm{white-space:nowrap}
+.brk .nm i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+.brk .trk{position:relative;height:14px}
+.brk .trk::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line2)}
+.brk .bar{position:absolute;top:1px;height:12px;border-radius:3px}
+.brk .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brk .v small{color:var(--muted)}
+.brk .lead{margin:6px 0 0;color:var(--muted)}
+.brk .lead b{color:var(--ink)}
 svg.chart{display:block;width:100%;height:320px;overflow:visible}
 svg text{font-family:Inter,"Noto Sans TC",sans-serif}
 .note{font-size:13px;color:var(--muted);margin:6px 0 0}
@@ -95,12 +124,12 @@ footer a{color:inherit}
 </header>
 <main class="wrap">
  <div class="grid">
-  <div class="card"><h2>資產</h2><div class="u" data-unit></div><div class="legend" id="lg-assets"></div><svg class="chart" id="c-assets"></svg></div>
-  <div class="card"><h2>負債</h2><div class="u" data-unit></div><div class="legend" id="lg-liab"></div><svg class="chart" id="c-liab"></svg></div>
-  <div class="card"><h2>淨值 Net worth</h2><div class="u" data-unit></div><div class="legend"></div><svg class="chart" id="c-nw"></svg></div>
-  <div class="card"><h2>存款</h2><div class="u" data-unit></div><div class="legend" id="lg-dep"></div><svg class="chart" id="c-dep"></svg><p class="note" id="dep-note"></p></div>
+  <div class="card"><h2>資產</h2><div class="u" data-unit></div><div class="legend" id="lg-assets"></div><svg class="chart" id="c-assets"></svg><div class="brk" id="b-assets"></div></div>
+  <div class="card"><h2>負債</h2><div class="u" data-unit></div><div class="legend" id="lg-liab"></div><svg class="chart" id="c-liab"></svg><div class="brk" id="b-liab"></div></div>
+  <div class="card"><h2>淨值 Net worth</h2><div class="u" data-unit></div><div class="legend"><span style="color:var(--muted)">下方拆解：淨值變動 = 各項資產變動 − 各項負債變動</span></div><svg class="chart" id="c-nw"></svg><div class="brk" id="b-nw"></div></div>
+  <div class="card"><h2>存款</h2><div class="u" data-unit></div><div class="legend" id="lg-dep"></div><svg class="chart" id="c-dep"></svg><div class="brk" id="b-dep"></div><p class="note" id="dep-note"></p></div>
  </div>
- <p class="note">長條上方：數值與較前一根長條的變動（年度模式中 2012→2019 為 7 年累計變動）。年度取各年第 4 季底存量；虛線空格表示中間略過的年份。</p>
+ <p class="note">長條上方：勾選項目的合計與較前一根長條的變動（年度模式中 2012→2019、2019→2023 為多年累計變動）；區塊夠大的項目在長條內標數值。<b>點任一根長條</b>可把它設為「本期」，下方的變動拆解改成這根與前一根比較；再點一次回到最新一期。年度取各年第 4 季底存量；虛線空格表示中間略過的年份。</p>
  <section class="raw">
   <h2>原始數據</h2>
   <div class="u" id="raw-sub"></div>
@@ -113,8 +142,11 @@ footer a{color:inherit}
 {
 const D = /*__NW_DATA__*/null;
 const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>`var(${v})`);
-const st = {group:'all', freq:'A', unit:'T'};
+const st = {group:'all', freq:'A', unit:'T', off:{assets:[], liab:[], dep:[]}, focus:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('nw-state')||'{}')); } catch(e) {}
+if (!st.off || typeof st.off !== 'object') st.off = {};
+for (const k of ['assets','liab','dep']) if (!Array.isArray(st.off[k])) st.off[k] = [];
+st.focus = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G = () => D.groups[st.group];
 const qs = () => Object.keys(G().quarters).sort();
@@ -138,10 +170,10 @@ function periods() {
     const q = all.filter(x => x >= '2019Q1');
     return {chart: q.slice(-9), table: q};
   }
-  const ly = yr(latest), cur = latest.endsWith('Q4') ? ly : ly; // current year bar is the latest quarter
+  const cur = yr(latest); // the current-year bar is the latest quarter
   const years = all.filter(x => x.endsWith('Q4') && x !== latest).map(yr);
   const table = years.map(y => y + 'Q4').concat([latest]);
-  const want = [2012, 2019, cur - 2, cur - 1].filter(y => years.includes(y));
+  const want = [2012, 2019, cur - 3, cur - 2, cur - 1].filter(y => years.includes(y));
   const chart = [...new Set(want)].map(y => y + 'Q4').concat([latest]);
   return {chart, table};
 }
@@ -151,8 +183,7 @@ function slots(list) {
   const out = [];
   list.forEach((q, i) => {
     if (i > 0) {
-      const prevY = yr(list[i-1]), y = q === G().latest && !q.endsWith('Q4') ? yr(q) : yr(q);
-      if (y - prevY > 1) out.push({gap: true});
+      if (yr(q) - yr(list[i-1]) > 1) out.push({gap: true});
     }
     out.push({q});
   });
@@ -177,16 +208,28 @@ function niceScale(m) {
   return {step, max: Math.ceil(m / step) * step};
 }
 
-// series: [{id, zh, color}] ; total key for top label
-function drawStack(svgId, series, totalKey) {
+// chart config: key = selection key (null: not selectable), series = [{id, zh, color, ink}], total = key of the official total
+const on = (cfg, se) => !cfg.key || !st.off[cfg.key].includes(se.id);
+const selected = cfg => cfg.series.filter(se => on(cfg, se));
+const allOn = cfg => selected(cfg).length === cfg.series.length;
+// total of the ticked items (official total when everything is ticked, so rounding matches the table)
+const total = (cfg, q) => allOn(cfg) && cfg.total ? val(q, cfg.total) : selected(cfg).reduce((a, se) => a + (val(q, se.id) || 0), 0);
+
+function chartPeriods() {
+  const P = periods(), sl = slots(P.chart), list = P.chart;
+  const focus = st.focus && list.includes(st.focus) && list.indexOf(st.focus) > 0 ? st.focus : list[list.length - 1];
+  return {sl, list, focus, prev: list[list.indexOf(focus) - 1]};
+}
+
+function drawStack(svgId, cfg) {
   const svg = document.getElementById(svgId);
   const W = svg.clientWidth || 600, H = svg.clientHeight || 320;
-  const P = periods(), sl = slots(P.chart);
+  const {sl, list, focus} = chartPeriods();
   const L = 46, R = 8, T = 40, B = 26;
   const units = sl.reduce((a, s) => a + (s.gap ? .45 : 1), 0);
   const uw = (W - L - R) / units, bw = Math.min(64, uw * .62);
-  const tot = q => totalKey ? val(q, totalKey) : series.reduce((a, s) => a + (val(q, s.id) || 0), 0);
-  const sc = niceScale(Math.max(...P.chart.map(q => tot(q) || 0)) * 1.04), ymax = sc.max;
+  const series = selected(cfg);
+  const sc = niceScale(Math.max(...list.map(q => total(cfg, q) || 0)) * 1.04), ymax = sc.max;
   const y = v => T + (H - T - B) * (1 - v / ymax);
   let h = '';
   for (let v = 0; v <= ymax + sc.step / 2; v += sc.step) {
@@ -194,6 +237,7 @@ function drawStack(svgId, series, totalKey) {
     h += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" />`;
     h += `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(+v.toFixed(2))}</text>`;
   }
+  if (!series.length) h += `<text x="${(L + W) / 2}" y="${H / 2}" text-anchor="middle" font-size="14" fill="var(--muted)">未勾選任何項目</text>`;
   let x = L, prevQ = null;
   sl.forEach(s => {
     const w = (s.gap ? .45 : 1) * uw, cx = x + w / 2;
@@ -202,52 +246,114 @@ function drawStack(svgId, series, totalKey) {
       h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="var(--muted)">⋯</text>`;
       x += w; return;
     }
-    const q = s.q; let acc = 0;
-    const segs = series.map(se => ({...se, v: val(q, se.id) || 0}));
+    const q = s.q, isF = q === focus; let acc = 0;
+    if (isF && list.length > 1) h += `<rect x="${x + 2}" y="${T - 34}" width="${w - 4}" height="${H - B - T + 34}" rx="6" fill="var(--head)"/>`;
+    const segs = series.map(se => ({...se, v: Math.max(0, val(q, se.id) || 0)}));
+    const lastI = segs.map(z => z.v > 0).lastIndexOf(true);
     segs.forEach((se, i) => {
       if (se.v <= 0) return;
       const y0 = y(acc), y1 = y(acc + se.v); acc += se.v;
-      const top = i === segs.length - 1 || segs.slice(i+1).every(z => z.v <= 0);
+      const top = i === lastI;
       const hgt = Math.max(0, y0 - y1 - (top ? 0 : 2));
       const yTop = top ? y1 : y1 + 2;
       h += top
-        ? `<path d="M${cx-bw/2},${y0}V${yTop+4}q0,-4 4,-4H${cx+bw/2-4}q4,0 4,4V${y0}Z" fill="${se.color}"/>`
+        ? `<path d="M${cx-bw/2},${y0}V${Math.min(y0, yTop+4)}q0,-4 4,-4H${cx+bw/2-4}q4,0 4,4V${y0}Z" fill="${se.color}"/>`
         : `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${hgt}" fill="${se.color}"/>`;
+      if (cfg.series.length > 1 && hgt >= 17 && bw >= 30) {
+        const txt = fmt(se.v), fs = bw >= 44 ? 11.5 : 10.5;
+        if (txt.length * fs * .58 <= bw - 4)
+          h += `<text x="${cx}" y="${yTop + hgt / 2 + 4}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="${se.ink}" pointer-events="none">${esc(txt)}</text>`;
+      }
     });
-    const t = tot(q), ch = prevQ ? pct(t, tot(prevQ)) : null;
-    h += `<text x="${cx}" y="${y(t)-(ch==null?6:20)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(fmt(t))}</text>`;
-    if (ch != null) h += `<text x="${cx}" y="${y(t)-6}" text-anchor="middle" font-size="11.5" fill="${ch < 0 ? 'var(--coral)' : 'var(--pos)'}">${esc(fpct(ch))}</text>`;
-    const lab = q === G().latest && st.freq === 'A' ? q : plabel(q);
-    h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="${q === G().latest ? 'var(--ink)' : 'var(--muted)'}" font-weight="${q === G().latest ? 600 : 400}">${esc(lab)}</text>`;
-    h += `<rect x="${x}" y="${T-30}" width="${w}" height="${H-B-T+30}" fill="transparent" data-q="${q}" data-p="${prevQ||''}"/>`;
+    if (series.length) {
+      const t = total(cfg, q), ch = prevQ ? pct(t, total(cfg, prevQ)) : null;
+      h += `<text x="${cx}" y="${y(t)-(ch==null?6:20)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(fmt(t))}</text>`;
+      if (ch != null) h += `<text x="${cx}" y="${y(t)-6}" text-anchor="middle" font-size="11.5" fill="${ch < 0 ? 'var(--coral)' : 'var(--pos)'}">${esc(fpct(ch))}</text>`;
+    }
+    h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="${isF ? 'var(--ink)' : 'var(--muted)'}" font-weight="${isF ? 700 : 400}">${esc(plabel(q))}</text>`;
+    h += `<rect x="${x}" y="${T-34}" width="${w}" height="${H-B-T+34}" fill="transparent" data-q="${q}" data-p="${prevQ||''}" style="cursor:pointer"/>`;
     prevQ = q; x += w;
   });
   h += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)"/>`;
   svg.innerHTML = h;
   svg.onmousemove = ev => {
-    const r = ev.target.closest('rect[data-q]'); if (!r) return hideTip();
-    const q = r.dataset.q, p = r.dataset.p, t = tot(q);
+    const r = ev.target.closest('rect[data-q]'); if (!r || !series.length) return hideTip();
+    const q = r.dataset.q, p = r.dataset.p, t = total(cfg, q);
     let rows = series.slice().reverse().map(se => {
       const v = val(q, se.id); const share = t ? v / t * 100 : null;
       return `<tr><td><i style="background:${se.color}"></i>${esc(se.zh)}</td><td>${esc(fmt(v))}${series.length > 1 && share != null ? ` <span style="color:var(--muted)">(${share.toFixed(0)}%)</span>` : ''}${p ? ` <span style="color:var(--muted)">${esc(fpct(pct(v, val(p, se.id))))}</span>` : ''}</td></tr>`;
     }).join('');
-    if (series.length > 1) rows += `<tr class="tot"><td>合計</td><td>${esc(fmt(t))}${p ? ` ${esc(fpct(pct(t, tot(p))))}` : ''}</td></tr>`;
-    showTip(ev, `<div class="t">${esc(q === G().latest ? q + '（最新）' : plabel(q))}</div><table>${rows}</table><div style="color:var(--muted);margin-top:3px">${esc(unitLabel())}${p ? '；變動較 ' + esc(plabel(p)) : ''}</div>`);
+    if (series.length > 1) rows += `<tr class="tot"><td>${allOn(cfg) ? '合計' : '勾選合計'}</td><td>${esc(fmt(t))}${p ? ` ${esc(fpct(pct(t, total(cfg, p))))}` : ''}</td></tr>`;
+    showTip(ev, `<div class="t">${esc(q === G().latest ? q + '（最新）' : plabel(q))}</div><table>${rows}</table><div style="color:var(--muted);margin-top:3px">${esc(unitLabel())}${p ? '；變動較 ' + esc(plabel(p)) : ''}；點長條可設為本期</div>`);
   };
   svg.onmouseleave = hideTip;
+  svg.onclick = ev => {
+    const r = ev.target.closest('rect[data-q]'); if (!r) return;
+    const q = r.dataset.q;
+    st.focus = st.focus === q || q === list[list.length - 1] || !r.dataset.p ? null : q;
+    hideTip(); render();
+  };
 }
 
-function legend(id, series) {
-  document.getElementById(id).innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.zh)}</span>`).join('');
+// diverging bars: change of each item between the focus bar and the bar before it
+function breakdown(boxId, rowsIn, cfg) {
+  const box = document.getElementById(boxId);
+  const {focus, prev} = chartPeriods();
+  if (!prev) { box.innerHTML = ''; return; }
+  const rows = rowsIn.map(r => {
+    const a = val(focus, r.id), b = val(prev, r.id);
+    return {...r, d: a == null || b == null ? null : (a - b) * (r.sign || 1)};
+  }).filter(r => r.d != null);
+  if (!rows.length) { box.innerHTML = '<h3>變動拆解 <small>未勾選任何項目</small></h3>'; return; }
+  const base = total(cfg, prev), tot = rows.reduce((s, r) => s + r.d, 0);
+  const mx = Math.max(...rows.map(r => Math.abs(r.d))) || 1;
+  rows.sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
+  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
+  const pp = v => base ? (v / Math.abs(base) * 100) : null;
+  const fpp = v => v == null ? '' : (Math.abs(v) < .005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2)) + 'pp';
+  const lead = rows.filter(r => Math.abs(r.d) > 0).slice(0, 2);
+  const share = r => { const x = tot ? r.d / tot * 100 : 0; return x > 0 && x <= 100 ? `，約占淨變動 ${Math.round(x)}%` : ''; };
+  box.innerHTML =
+    `<h3>變動拆解：${esc(plabel(focus))} vs ${esc(plabel(prev))} <small>（${esc(unitLabel())}；pp = 對${esc(cfg.base)}變動率的貢獻）</small></h3><div class="g">` +
+    rows.map((r, i) => {
+      const w = Math.abs(r.d) / mx * 50;
+      const pos = r.d >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
+      return `<div class="r${i < 2 && lead.includes(r) ? ' top' : ''}"><span class="nm"><i style="background:${r.color}"></i>${esc(r.zh)}</span>` +
+        `<span class="trk"><span class="bar" style="${pos};background:${r.color}"></span></span>` +
+        `<span class="v">${esc(sgn(r.d))} <small>${esc(fpp(pp(r.d)))}</small></span></div>`;
+    }).join('') +
+    `<div class="r tot"><span class="nm"><b>${allOn(cfg) ? '合計' : '勾選合計'}</b></span><span></span><span class="v"><b>${esc(sgn(tot))}</b> <small>${esc(fpp(pp(tot)))}</small></span></div></div>` +
+    (lead.length ? `<p class="lead">主要來源：${lead.map(r => `<b>${esc(r.zh)} ${esc(sgn(r.d))}</b>${esc(share(r))}`).join('；')}</p>` : '');
 }
 
-function assetSeries() { return D.items.assets.map((s, i) => ({...s, color: COLORS[i]})); }
-function liabSeries() { return D.items.liabilities.map((s, i) => ({...s, color: COLORS[i]})); }
-function depSeries() {
-  return st.group === 'all'
-    ? D.items.deposits.map((s, i) => ({...s, color: COLORS[i]}))
-    : [{id: 'DEP', zh: '存款', color: COLORS[0]}];
+function legend(id, cfg) {
+  const el = document.getElementById(id);
+  if (!cfg.key || cfg.series.length < 2) {
+    el.innerHTML = cfg.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.zh)}</span>`).join('');
+    return;
+  }
+  el.innerHTML = cfg.series.map(s =>
+    `<label style="--c:${s.color}"><input type="checkbox" data-id="${esc(s.id)}"${on(cfg, s) ? ' checked' : ''}><span class="bx"></span><span class="nm">${esc(s.zh)}</span></label>`).join('') +
+    `<span class="all"><button type="button" data-all="1">全選</button><button type="button" data-all="0">全不選</button></span>`;
+  el.onchange = e => {
+    const id = e.target.dataset.id; if (!id) return;
+    const off = st.off[cfg.key].filter(x => x !== id);
+    if (!e.target.checked) off.push(id);
+    st.off[cfg.key] = off; render();
+  };
+  el.onclick = e => {
+    const b = e.target.closest('button[data-all]'); if (!b) return;
+    st.off[cfg.key] = b.dataset.all === '1' ? [] : cfg.series.map(s => s.id); render();
+  };
 }
+
+const ser = (list, k) => list.map((s, i) => ({...s, color: COLORS[i], ink: `var(--k${i + 1})`}));
+const CFG = {
+  assets: () => ({key: 'assets', total: 'TA', base: '資產', series: ser(D.items.assets)}),
+  liab: () => ({key: 'liab', total: 'TL', base: '負債', series: ser(D.items.liabilities)}),
+  dep: () => ({key: 'dep', total: 'DEP', base: '存款', series: st.group === 'all' ? ser(D.items.deposits) : [{id: 'DEP', zh: '存款', color: COLORS[0], ink: 'var(--k1)'}]}),
+  nw: () => ({key: null, total: 'NW', base: '淨值', series: [{id: 'NW', zh: '淨值', color: 'var(--nw)', ink: 'var(--knw)'}]}),
+};
 
 function figs() {
   const q = G().latest, all = qs(), p = all[all.indexOf(q) - 1];
@@ -296,12 +402,14 @@ function render() {
     `${g.label}｜${g.source}｜最新 ${g.latest}｜Z.1 公布 ${D.z1_release || ''}（最新 ${D.latest}），DFA 最新 ${D.latest_dfa}`;
   document.querySelectorAll('[data-unit]').forEach(e => e.textContent = unitLabel());
   figs();
-  const A = assetSeries(), Lb = liabSeries(), Dp = depSeries();
+  const A = CFG.assets(), Lb = CFG.liab(), Dp = CFG.dep(), N = CFG.nw();
   legend('lg-assets', A); legend('lg-liab', Lb); legend('lg-dep', Dp);
-  drawStack('c-assets', A, 'TA');
-  drawStack('c-liab', Lb, 'TL');
-  drawStack('c-nw', [{id: 'NW', zh: '淨值', color: 'var(--nw)'}], 'NW');
-  drawStack('c-dep', Dp, 'DEP');
+  drawStack('c-assets', A); drawStack('c-liab', Lb); drawStack('c-nw', N); drawStack('c-dep', Dp);
+  breakdown('b-assets', selected(A), A);
+  breakdown('b-liab', selected(Lb), Lb);
+  breakdown('b-dep', selected(Dp), Dp);
+  // net worth: every asset item, and liability items with the sign flipped (more debt lowers net worth)
+  breakdown('b-nw', A.series.concat(Lb.series.map(s => ({...s, zh: s.zh + '（負債）', sign: -1, color: `color-mix(in srgb, ${s.color} 55%, var(--panel))`}))), N);
   document.getElementById('dep-note').textContent = st.group === 'all'
     ? '活存 = 支票存款與現金；定期與儲蓄存款含可隨時提領的儲蓄存款（MMDA）。2020 年 4 月 Reg D 取消儲蓄存款每月提領次數限制後，銀行把大量儲蓄存款改列為支票存款，2020Q2 起活存大增、定存儲蓄減少，屬分類變動。'
     : 'DFA 只公布存款合計（支票、定期與儲蓄存款），無法拆分活存與定存。';
@@ -312,13 +420,13 @@ function render() {
     `股票 = 公司股票與共同基金（含避險基金）＋非公司企業股權；退休金 = DB＋DC＋年金；其他資產 = 壽險準備、放款資產、雜項資產；其他負債 = 存款機構其他放款、其他借款、未付壽險保費。` +
     `每戶平均用 DFA 家戶數；${carry.length ? esc(carry.join('、')) + ' 全體家戶數暫用 ' + esc(D.groups.all.hh_carried_from) + '。' : ''}` +
     `DFA 依 Z.1 總額分配，但比 Z.1 晚幾週更新，兩者同一季的總額可能略有差異。資料抓取時間 ${esc(D.fetched_at)}。`;
-  try { localStorage.setItem('nw-state', JSON.stringify(st)); } catch(e) {}
+  try { const {focus, ...keep} = st; localStorage.setItem('nw-state', JSON.stringify(keep)); } catch(e) {}
 }
 
 for (const [id, k] of [['f-group','group'],['f-freq','freq'],['f-unit','unit']])
   document.getElementById(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    st[k] = b.dataset.v; render();
+    st[k] = b.dataset.v; st.focus = null; render();
   });
 if (!D.groups[st.group]) st.group = 'all';
 render();
