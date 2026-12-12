@@ -204,8 +204,29 @@ def claims(d: dict) -> dict:
     }
 
 
+def networth(d: dict) -> dict:
+    A = d["groups"]["all"]["quarters"]
+    B = d["groups"]["bottom50"]
+    latest = d["latest"]
+    nw = lambda q: A[q]["NW"] / 1e6 if q in A else None
+    b = B["quarters"][B["latest"]]
+    return {
+        "latest": latest, "prelim": False, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "家戶淨值", "v": nw(latest), "unit": "兆", "fmt": "f1", "prefix": True,
+             "note": f"季 {pct(nw(latest), nw(q_prev(latest))):+.1f}%　年 {pct(nw(latest), nw(q_prev(latest, 4))):+.1f}%"},
+            {"k": "負債／資產", "v": A[latest]["TL"] / A[latest]["TA"] * 100, "unit": "%", "fmt": "f1",
+             "note": f"負債 {A[latest]['TL'] / 1e6:.1f} 兆"},
+            {"k": "Bottom 50% 每戶淨值", "v": b["NW"] * 1e3 / b["HH"], "unit": "k", "fmt": "f1",
+             "note": f"{B['latest']}（DFA）"},
+        ],
+        "chart": {"label": "全體家戶淨值（兆美元）", "type": "bar",
+                  "points": [[q, nw(q)] for q in (q_prev(latest, i) for i in range(7, -1, -1))]},
+    }
+
+
 KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
-         "retail": retail, "durable": durable, "gdp": gdp}
+         "retail": retail, "durable": durable, "gdp": gdp, "networth": networth}
 
 
 def read_live_cards(path: Path) -> dict:

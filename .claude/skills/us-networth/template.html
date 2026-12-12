@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美國家戶資產負債與淨值</title>
+<meta name="claude:search" content="美國家戶資產負債表儀表板，資料來自聯準會 Z.1 金融帳（B.101.h）與財富分配帳 DFA。可切換全體家戶、Bottom 50%、Next 40%，年度或近 9 季，總額或每戶平均，看資產、負債、淨值與存款的堆疊長條圖與原始數據表。Household net worth, balance sheet, Financial Accounts, Distributional Financial Accounts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1513);--panel:light-dark(#ffffff,#161d1a);--ink:light-dark(#16201c,#e8ede9);
+  --muted:light-dark(#5d6763,#9aa6a0);--line:light-dark(#e3e7e4,#26302c);--line2:light-dark(#c9d0cc,#36423d);
+  --head:light-dark(#f2f5f3,#1b2420);--band:light-dark(#00463c,#062a24);--bandink:#ffffff;--lime:#e6f5c8;
+  --coral:light-dark(#d9452f,#ff8a73);--pos:light-dark(#0b6b4f,#7fd3ae);--focus:light-dark(#00463c,#e6f5c8);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+  --s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263);
+  --nw:light-dark(#00463c,#7fd3ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header.band{background:var(--band);color:var(--bandink);padding:22px 0 18px}
+h1{font:700 clamp(26px,4vw,40px)/1.1 "Inter Tight",Inter,"Noto Sans TC",sans-serif;margin:0 0 6px}
+.sub{color:var(--lime);font-size:14px;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:16px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg>span{font-size:13px;color:var(--lime);margin-right:2px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid rgba(230,245,200,.45);background:transparent;color:#fff;font:600 15px Inter,"Noto Sans TC",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.seg button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:18px;border-top:1px solid rgba(230,245,200,.3)}
+.fig{padding:10px 12px 0 0}
+.fig b{display:block;font:700 clamp(20px,3vw,30px)/1.15 "Inter Tight",Inter,sans-serif}
+.fig span{font-size:13px;color:var(--lime)}
+.fig i{font-style:normal;font-size:13px;color:#fff;opacity:.85}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+main{padding:18px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 8px;position:relative}
+.card h2{font:700 18px/1.2 "Inter Tight",Inter,"Noto Sans TC",sans-serif;margin:0}
+.card .u{font-size:13px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;font-size:13px;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+svg.chart{display:block;width:100%;height:320px;overflow:visible}
+svg text{font-family:Inter,"Noto Sans TC",sans-serif}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:8px;
+  padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:9;display:none;min-width:200px}
+.tip table{border-collapse:collapse;width:100%}.tip td{padding:1px 0}.tip td:last-child{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}
+.tip i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+.tip .t{font-weight:700;margin-bottom:3px}.tip .tot td{border-top:1px solid var(--line);font-weight:600;padding-top:3px}
+section.raw{margin-top:22px}
+section.raw h2{font:700 20px/1.2 "Inter Tight",Inter,"Noto Sans TC",sans-serif;margin:0 0 4px}
+.tbl{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+table.raw{border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+table.raw th,table.raw td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;background:var(--panel)}
+table.raw thead th{position:sticky;top:0;z-index:2;background:var(--head);font-weight:600}
+table.raw th:first-child,table.raw td:first-child{position:sticky;left:0;z-index:1;text-align:left;border-right:1px solid var(--line2)}
+table.raw thead th:first-child{z-index:3}
+table.raw td:first-child{background:var(--head)}
+table.raw tr.tot td{font-weight:700}
+table.raw tr.it td:first-child{padding-left:24px;font-weight:400}
+table.raw tr.sec td{background:var(--head);font-weight:700;color:var(--muted);font-size:13px}
+table.raw td.cur,table.raw th.cur{background:light-dark(#f3faea,#1c2a20)}
+footer{font-size:13px;color:var(--muted);margin-top:16px}
+footer a{color:inherit}
+@media(prefers-reduced-motion:no-preference){.seg button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1 id="title">美國家戶資產負債與淨值</h1>
+  <p class="sub" id="sub">資料來源：聯準會 Z.1 金融帳 B.101.h（全體家戶）、DFA 財富分配帳（Bottom 50%、Next 40%）</p>
+  <div class="filters">
+   <div class="seg" id="f-group"><span>族群</span>
+    <button data-v="all" aria-pressed="true">全體家戶</button>
+    <button data-v="bottom50" aria-pressed="false">Bottom 50%</button>
+    <button data-v="next40" aria-pressed="false">Next 40%（50–90 百分位）</button>
+   </div>
+   <div class="seg" id="f-freq"><span>期間</span>
+    <button data-v="A" aria-pressed="true">年度</button>
+    <button data-v="Q" aria-pressed="false">季度（近 9 季）</button>
+   </div>
+   <div class="seg" id="f-unit"><span>單位</span>
+    <button data-v="T" aria-pressed="true">總額（兆美元）</button>
+    <button data-v="H" aria-pressed="false">每戶平均（千美元）</button>
+   </div>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="grid">
+  <div class="card"><h2>資產</h2><div class="u" data-unit></div><div class="legend" id="lg-assets"></div><svg class="chart" id="c-assets"></svg></div>
+  <div class="card"><h2>負債</h2><div class="u" data-unit></div><div class="legend" id="lg-liab"></div><svg class="chart" id="c-liab"></svg></div>
+  <div class="card"><h2>淨值 Net worth</h2><div class="u" data-unit></div><div class="legend"></div><svg class="chart" id="c-nw"></svg></div>
+  <div class="card"><h2>存款</h2><div class="u" data-unit></div><div class="legend" id="lg-dep"></div><svg class="chart" id="c-dep"></svg><p class="note" id="dep-note"></p></div>
+ </div>
+ <p class="note">長條上方：數值與較前一根長條的變動（年度模式中 2012→2019 為 7 年累計變動）。年度取各年第 4 季底存量；虛線空格表示中間略過的年份。</p>
+ <section class="raw">
+  <h2>原始數據</h2>
+  <div class="u" id="raw-sub"></div>
+  <div class="tbl"><table class="raw" id="raw"></table></div>
+ </section>
+ <footer id="foot"></footer>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+{
+const D = /*__NW_DATA__*/null;
+const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>`var(${v})`);
+const st = {group:'all', freq:'A', unit:'T'};
+try { Object.assign(st, JSON.parse(localStorage.getItem('nw-state')||'{}')); } catch(e) {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = () => D.groups[st.group];
+const qs = () => Object.keys(G().quarters).sort();
+const yr = q => +q.slice(0,4);
+
+// value in display unit: T = trillions; H = thousand dollars per household
+const val = (q, k) => {
+  const d = G().quarters[q]; if (!d || d[k] == null) return null;
+  return st.unit === 'T' ? d[k] / 1e6 : d[k] * 1e3 / d.HH;
+};
+const unitLabel = () => st.unit === 'T' ? '兆美元' : '千美元／戶';
+const fmt = v => v == null ? '–' : st.unit === 'T' ? (Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) : v.toLocaleString('en-US',{maximumFractionDigits:1, minimumFractionDigits:1});
+const pct = (a, b) => a == null || b == null || !b ? null : (a / b - 1) * 100;
+const fpct = p => p == null ? '' : Math.abs(p) < .05 ? '0.0%' : (p > 0 ? '+' : '−') + Math.abs(p).toFixed(1) + '%';
+const plabel = q => st.freq === 'A' && q.endsWith('Q4') && q !== G().latest ? q.slice(0,4) : q;
+
+// periods: chart slots (with gaps) and table columns
+function periods() {
+  const all = qs(), latest = G().latest;
+  if (st.freq === 'Q') {
+    const q = all.filter(x => x >= '2019Q1');
+    return {chart: q.slice(-9), table: q};
+  }
+  const ly = yr(latest), cur = latest.endsWith('Q4') ? ly : ly; // current year bar is the latest quarter
+  const years = all.filter(x => x.endsWith('Q4') && x !== latest).map(yr);
+  const table = years.map(y => y + 'Q4').concat([latest]);
+  const want = [2012, 2019, cur - 2, cur - 1].filter(y => years.includes(y));
+  const chart = [...new Set(want)].map(y => y + 'Q4').concat([latest]);
+  return {chart, table};
+}
+
+function slots(list) {
+  if (st.freq === 'Q') return list.map(q => ({q}));
+  const out = [];
+  list.forEach((q, i) => {
+    if (i > 0) {
+      const prevY = yr(list[i-1]), y = q === G().latest && !q.endsWith('Q4') ? yr(q) : yr(q);
+      if (y - prevY > 1) out.push({gap: true});
+    }
+    out.push({q});
+  });
+  return out;
+}
+
+const tip = document.getElementById('tip');
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = innerHeight - r.height - 8;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+
+function niceScale(m) {
+  if (!(m > 0)) m = 1;
+  const p = 10 ** Math.floor(Math.log10(m / 5));
+  const step = [1, 2, 2.5, 5, 10].map(c => c * p).find(st => m / st <= 5);
+  return {step, max: Math.ceil(m / step) * step};
+}
+
+// series: [{id, zh, color}] ; total key for top label
+function drawStack(svgId, series, totalKey) {
+  const svg = document.getElementById(svgId);
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 320;
+  const P = periods(), sl = slots(P.chart);
+  const L = 46, R = 8, T = 40, B = 26;
+  const units = sl.reduce((a, s) => a + (s.gap ? .45 : 1), 0);
+  const uw = (W - L - R) / units, bw = Math.min(64, uw * .62);
+  const tot = q => totalKey ? val(q, totalKey) : series.reduce((a, s) => a + (val(q, s.id) || 0), 0);
+  const sc = niceScale(Math.max(...P.chart.map(q => tot(q) || 0)) * 1.04), ymax = sc.max;
+  const y = v => T + (H - T - B) * (1 - v / ymax);
+  let h = '';
+  for (let v = 0; v <= ymax + sc.step / 2; v += sc.step) {
+    const yy = y(v);
+    h += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" />`;
+    h += `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(+v.toFixed(2))}</text>`;
+  }
+  let x = L, prevQ = null;
+  sl.forEach(s => {
+    const w = (s.gap ? .45 : 1) * uw, cx = x + w / 2;
+    if (s.gap) {
+      h += `<line x1="${cx}" x2="${cx}" y1="${T+10}" y2="${H-B}" stroke="var(--line2)" stroke-dasharray="3 4"/>`;
+      h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="var(--muted)">⋯</text>`;
+      x += w; return;
+    }
+    const q = s.q; let acc = 0;
+    const segs = series.map(se => ({...se, v: val(q, se.id) || 0}));
+    segs.forEach((se, i) => {
+      if (se.v <= 0) return;
+      const y0 = y(acc), y1 = y(acc + se.v); acc += se.v;
+      const top = i === segs.length - 1 || segs.slice(i+1).every(z => z.v <= 0);
+      const hgt = Math.max(0, y0 - y1 - (top ? 0 : 2));
+      const yTop = top ? y1 : y1 + 2;
+      h += top
+        ? `<path d="M${cx-bw/2},${y0}V${yTop+4}q0,-4 4,-4H${cx+bw/2-4}q4,0 4,4V${y0}Z" fill="${se.color}"/>`
+        : `<rect x="${cx-bw/2}" y="${yTop}" width="${bw}" height="${hgt}" fill="${se.color}"/>`;
+    });
+    const t = tot(q), ch = prevQ ? pct(t, tot(prevQ)) : null;
+    h += `<text x="${cx}" y="${y(t)-(ch==null?6:20)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(fmt(t))}</text>`;
+    if (ch != null) h += `<text x="${cx}" y="${y(t)-6}" text-anchor="middle" font-size="11.5" fill="${ch < 0 ? 'var(--coral)' : 'var(--pos)'}">${esc(fpct(ch))}</text>`;
+    const lab = q === G().latest && st.freq === 'A' ? q : plabel(q);
+    h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="${q === G().latest ? 'var(--ink)' : 'var(--muted)'}" font-weight="${q === G().latest ? 600 : 400}">${esc(lab)}</text>`;
+    h += `<rect x="${x}" y="${T-30}" width="${w}" height="${H-B-T+30}" fill="transparent" data-q="${q}" data-p="${prevQ||''}"/>`;
+    prevQ = q; x += w;
+  });
+  h += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line2)"/>`;
+  svg.innerHTML = h;
+  svg.onmousemove = ev => {
+    const r = ev.target.closest('rect[data-q]'); if (!r) return hideTip();
+    const q = r.dataset.q, p = r.dataset.p, t = tot(q);
+    let rows = series.slice().reverse().map(se => {
+      const v = val(q, se.id); const share = t ? v / t * 100 : null;
+      return `<tr><td><i style="background:${se.color}"></i>${esc(se.zh)}</td><td>${esc(fmt(v))}${series.length > 1 && share != null ? ` <span style="color:var(--muted)">(${share.toFixed(0)}%)</span>` : ''}${p ? ` <span style="color:var(--muted)">${esc(fpct(pct(v, val(p, se.id))))}</span>` : ''}</td></tr>`;
+    }).join('');
+    if (series.length > 1) rows += `<tr class="tot"><td>合計</td><td>${esc(fmt(t))}${p ? ` ${esc(fpct(pct(t, tot(p))))}` : ''}</td></tr>`;
+    showTip(ev, `<div class="t">${esc(q === G().latest ? q + '（最新）' : plabel(q))}</div><table>${rows}</table><div style="color:var(--muted);margin-top:3px">${esc(unitLabel())}${p ? '；變動較 ' + esc(plabel(p)) : ''}</div>`);
+  };
+  svg.onmouseleave = hideTip;
+}
+
+function legend(id, series) {
+  document.getElementById(id).innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.zh)}</span>`).join('');
+}
+
+function assetSeries() { return D.items.assets.map((s, i) => ({...s, color: COLORS[i]})); }
+function liabSeries() { return D.items.liabilities.map((s, i) => ({...s, color: COLORS[i]})); }
+function depSeries() {
+  return st.group === 'all'
+    ? D.items.deposits.map((s, i) => ({...s, color: COLORS[i]}))
+    : [{id: 'DEP', zh: '存款', color: COLORS[0]}];
+}
+
+function figs() {
+  const q = G().latest, all = qs(), p = all[all.indexOf(q) - 1];
+  const yq = (yr(q) - 1) + q.slice(4);
+  const items = [['NW','淨值'],['TA','資產'],['TL','負債'],['DEP','存款']];
+  document.getElementById('figs').innerHTML = items.map(([k, n]) =>
+    `<div class="fig"><span>${esc(n)}（${esc(q)}）</span><b>${esc(fmt(val(q, k)))}</b><i>${esc(unitLabel())}　季 ${esc(fpct(pct(val(q,k), val(p,k))))}　年 ${esc(fpct(pct(val(q,k), val(yq,k))))}</i></div>`).join('');
+}
+
+function table() {
+  const P = periods().table, latest = G().latest;
+  const rows = [];
+  rows.push({sec: '資產'});
+  rows.push({k: 'TA', n: '資產總額', tot: true});
+  D.items.assets.forEach(s => {
+    rows.push({k: s.id, n: s.zh, sub: true});
+    if (s.id === 'DEP' && st.group === 'all') D.items.deposits.forEach(x => rows.push({k: x.id, n: '└ ' + x.zh, sub: true}));
+  });
+  rows.push({sec: '負債'});
+  rows.push({k: 'TL', n: '負債總額', tot: true});
+  D.items.liabilities.forEach(s => rows.push({k: s.id, n: s.zh, sub: true}));
+  rows.push({sec: '淨值'});
+  rows.push({k: 'NW', n: '淨值 Net worth', tot: true});
+  rows.push({k: 'HH', n: '家戶數（百萬戶）', hh: true});
+  const head = `<thead><tr><th>${esc(unitLabel())}</th>${P.map(q => `<th class="${q === latest ? 'cur' : ''}">${esc(plabel(q))}</th>`).join('')}</tr></thead>`;
+  const body = rows.map(r => {
+    if (r.sec) return `<tr class="sec"><td>${esc(r.sec)}</td>${P.map(() => '<td></td>').join('')}</tr>`;
+    const cells = P.map(q => {
+      const d = G().quarters[q];
+      const v = r.hh ? (d ? (d.HH / 1e6).toFixed(1) : '–') : fmt(val(q, r.k));
+      return `<td class="${q === latest ? 'cur' : ''}">${esc(v)}</td>`;
+    }).join('');
+    return `<tr class="${r.tot ? 'tot' : r.sub ? 'it' : ''}"><td>${esc(r.n)}</td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('raw').innerHTML = head + '<tbody>' + body + '</tbody>';
+  const t = document.querySelector('.tbl'); t.scrollLeft = t.scrollWidth;
+  document.getElementById('raw-sub').textContent =
+    `${G().label}；${st.freq === 'A' ? '2012 年起各年第 4 季底，最後一欄為最新一季' : '2019Q1 起逐季'}；${unitLabel()}。表頭與項目欄已凍結，可左右上下捲動。`;
+}
+
+function render() {
+  for (const [id, k] of [['f-group','group'],['f-freq','freq'],['f-unit','unit']])
+    document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[k]));
+  const g = G();
+  document.getElementById('sub').textContent =
+    `${g.label}｜${g.source}｜最新 ${g.latest}｜Z.1 公布 ${D.z1_release || ''}（最新 ${D.latest}），DFA 最新 ${D.latest_dfa}`;
+  document.querySelectorAll('[data-unit]').forEach(e => e.textContent = unitLabel());
+  figs();
+  const A = assetSeries(), Lb = liabSeries(), Dp = depSeries();
+  legend('lg-assets', A); legend('lg-liab', Lb); legend('lg-dep', Dp);
+  drawStack('c-assets', A, 'TA');
+  drawStack('c-liab', Lb, 'TL');
+  drawStack('c-nw', [{id: 'NW', zh: '淨值', color: 'var(--nw)'}], 'NW');
+  drawStack('c-dep', Dp, 'DEP');
+  document.getElementById('dep-note').textContent = st.group === 'all'
+    ? '活存 = 支票存款與現金；定期與儲蓄存款含可隨時提領的儲蓄存款（MMDA）。2020 年 4 月 Reg D 取消儲蓄存款每月提領次數限制後，銀行把大量儲蓄存款改列為支票存款，2020Q2 起活存大增、定存儲蓄減少，屬分類變動。'
+    : 'DFA 只公布存款合計（支票、定期與儲蓄存款），無法拆分活存與定存。';
+  table();
+  const carry = D.groups.all.hh_carried || [];
+  document.getElementById('foot').innerHTML =
+    `資料：Federal Reserve Z.1 Financial Accounts（B.101.h，只含家戶、不含非營利組織）與 Distributional Financial Accounts（DFA）。` +
+    `股票 = 公司股票與共同基金（含避險基金）＋非公司企業股權；退休金 = DB＋DC＋年金；其他資產 = 壽險準備、放款資產、雜項資產；其他負債 = 存款機構其他放款、其他借款、未付壽險保費。` +
+    `每戶平均用 DFA 家戶數；${carry.length ? esc(carry.join('、')) + ' 全體家戶數暫用 ' + esc(D.groups.all.hh_carried_from) + '。' : ''}` +
+    `DFA 依 Z.1 總額分配，但比 Z.1 晚幾週更新，兩者同一季的總額可能略有差異。資料抓取時間 ${esc(D.fetched_at)}。`;
+  try { localStorage.setItem('nw-state', JSON.stringify(st)); } catch(e) {}
+}
+
+for (const [id, k] of [['f-group','group'],['f-freq','freq'],['f-unit','unit']])
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    st[k] = b.dataset.v; render();
+  });
+if (!D.groups[st.group]) st.group = 'all';
+render();
+let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 80); });
+ro.observe(document.querySelector('.grid'));
+}
+</script>
+</body>
+</html>

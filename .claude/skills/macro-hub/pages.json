@@ -5,7 +5,8 @@
     "通膨",
     "零售銷售",
     "耐久財",
-    "GDP"
+    "GDP",
+    "家戶財富"
   ],
   "pages": [
     {
@@ -88,6 +89,16 @@
       "data": "gdp/data/gdp.json",
       "release": "每季結束後約一個月初值，之後每月修正",
       "desc": "支出面分項季增年率、對 GDP 成長貢獻、YoY；實質／名目切換；GDPNow 最新一季預估。"
+    },
+    {
+      "kind": "networth",
+      "group": "家戶財富",
+      "title": "美國家戶資產負債與淨值",
+      "skill": "us-networth",
+      "url": "https://claude.ai/artifact/ML8WYMsUywbk2CWTxoK5mr",
+      "data": "networth/data/networth.json",
+      "release": "Z.1 每季結束後約 10 週；DFA 約再晚 2–3 週",
+      "desc": "Fed Z.1 B.101.h 與 DFA：全體／Bottom 50%／Next 40% 的資產、負債、淨值、存款細項，年度或近 9 季，總額或每戶平均。"
     }
   ]
 }

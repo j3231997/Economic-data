@@ -18,5 +18,5 @@
 
 - 入口頁：https://claude.ai/artifact/9GhDBgXT3GNcX6XdjS8zh8 ，由 `macro-hub` skill 產生。
 - 任何總經網頁更新後，都要接著重建並發布入口頁（`macro-hub` skill 的步驟）。重建時一定要先下載線上入口頁並傳 `--current`，腳本才會保留線上比 repo 新的卡片，不會把入口頁改回舊數字。
-- 新做的總經網頁一律加進入口頁：在 `.claude/skills/macro-hub/pages.json` 加一筆、在 `build_hub.py` 加 extractor，並在新 skill 的 SKILL.md 最後加「更新入口頁」一步。不確定分在哪一組（目前有「勞動市場」「通膨」「零售銷售」「耐久財」「GDP」）時先問使用者。
+- 新做的總經網頁一律加進入口頁：在 `.claude/skills/macro-hub/pages.json` 加一筆、在 `build_hub.py` 加 extractor，並在新 skill 的 SKILL.md 最後加「更新入口頁」一步。不確定分在哪一組（目前有「勞動市場」「通膨」「零售銷售」「耐久財」「GDP」「家戶財富」）時先問使用者。
 - 發布已存在的網頁時，一律用 SKILL.md 記錄的網址更新，不要建立新的 Artifact。
