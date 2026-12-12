@@ -74,6 +74,9 @@ Z1 = {
     # the Treasury / agency / municipal split exists for households + nonprofits (sector 15) only.
     "GM": "FL193061005", "BOND_CORP": "FL193063005",
     "TSY15": "FL153061105", "AGY15": "FL153061705", "MUNI15": "FL153062005",
+    # net purchases (transactions, quarterly, not seasonally adjusted, millions of dollars)
+    "F_GM": "FU193061005", "F_CORP": "FU193063005", "F_MMF": "FU193034005",
+    "F_TSY15": "FU153061105", "F_AGY15": "FU153061705", "F_MUNI15": "FU153062005",
 }
 
 # DFA columns -> display items.
@@ -143,6 +146,13 @@ def fetch_z1() -> dict:
         d["BOND_TSY"], d["BOND_AGY"], d["BOND_MUNI"] = v["TSY15"] * f, v["AGY15"] * f, v["MUNI15"] * f
         d["BOND_CORP"] = v["BOND_CORP"]
         d["BOND_SCALE"] = f
+        # households' net purchases by bond type: sector-15 flows minus the nonprofits' implied flow
+        # (sector-15 total minus households' total), allocated to types by sector-15 holdings
+        np_flow = v["F_TSY15"] + v["F_AGY15"] + v["F_MUNI15"] - v["F_GM"]
+        for k in ("TSY", "AGY", "MUNI"):
+            d[f"F_{k}"] = v[f"F_{k}15"] - (np_flow * v[f"{k}15"] / s15 if s15 else 0)
+        d["F_CORP"], d["F_MMF"] = v["F_CORP"], v["F_MMF"]
+        d["F_DEBT"] = v["F_GM"] + v["F_CORP"]
         res[q] = d
     return res
 
@@ -233,6 +243,8 @@ def main() -> None:
         print(f"  {g['label']:10s} {q}: assets {d['TA']/1e6:7.2f}T  liabilities {d['TL']/1e6:6.2f}T  "
               f"net worth {d['NW']/1e6:7.2f}T  deposits {d['DEP']/1e6:6.2f}T  households {d['HH']/1e6:6.2f}M")
         if gk == "all":
+            print(f"             net purchases this quarter ($bn): Treasury {d['F_TSY']/1e3:+.0f}  agency {d['F_AGY']/1e3:+.0f}  "
+                  f"municipal {d['F_MUNI']/1e3:+.0f}  corporate {d['F_CORP']/1e3:+.0f}  MMF {d['F_MMF']/1e3:+.0f}")
             print(f"             bonds: Treasury {d['BOND_TSY']/1e6:.2f}T  agency {d['BOND_AGY']/1e6:.2f}T  "
                   f"municipal {d['BOND_MUNI']/1e6:.2f}T  corporate {d['BOND_CORP']/1e6:.2f}T  "
                   f"(sector-15 scale {d['BOND_SCALE']:.3f})  MMF {d['MMF']/1e6:.2f}T")

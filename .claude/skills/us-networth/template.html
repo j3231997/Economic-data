@@ -57,6 +57,11 @@ main{padding:18px 0 40px}
 .legend .all{display:inline-flex;gap:4px;margin-left:auto}
 .legend .all button{font:500 12.5px Inter,"Noto Sans TC",sans-serif;padding:4px 9px;min-height:30px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
 .legend .all button:hover{border-color:var(--ink)}
+.mode{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}
+.mode button{min-height:36px;padding:5px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:600 14px Inter,"Noto Sans TC",sans-serif;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.mode button:disabled{opacity:.45;cursor:not-allowed}
+.mode button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .brk{border-top:1px solid var(--line);margin-top:6px;padding:8px 0 4px;font-size:13px}
 .brk h3{font:600 13.5px/1.35 Inter,"Noto Sans TC",sans-serif;margin:0 0 6px}
 .brk h3 small{font-weight:400;color:var(--muted)}
@@ -128,7 +133,9 @@ footer a{color:inherit}
   <div class="card"><h2>負債</h2><div class="u" data-unit></div><div class="legend" id="lg-liab"></div><svg class="chart" id="c-liab"></svg><div class="brk" id="b-liab"></div></div>
   <div class="card"><h2>淨值 Net worth</h2><div class="u" data-unit></div><div class="legend"><span style="color:var(--muted)">下方拆解：淨值變動 = 各項資產變動 − 各項負債變動</span></div><svg class="chart" id="c-nw"></svg><div class="brk" id="b-nw"></div></div>
   <div class="card"><h2>存款</h2><div class="u" data-unit></div><div class="legend" id="lg-dep"></div><svg class="chart" id="c-dep"></svg><div class="brk" id="b-dep"></div><p class="note" id="dep-note"></p></div>
-  <div class="card"><h2>債券與貨幣市場基金</h2><div class="u" data-unit></div><div class="legend" id="lg-bond"></div><svg class="chart" id="c-bond"></svg><div class="brk" id="b-bond"></div><p class="note" id="bond-note"></p></div>
+  <div class="card"><h2>債券與貨幣市場基金</h2><div class="u" id="bond-unit"></div>
+   <div class="mode" id="f-bmode"><button data-v="S" aria-pressed="true">存量（市值）</button><button data-v="F" aria-pressed="false">淨買賣（交易流量）</button></div>
+   <div class="legend" id="lg-bond"></div><svg class="chart" id="c-bond"></svg><div class="brk" id="b-bond"></div><p class="note" id="bond-note"></p></div>
  </div>
  <p class="note">長條上方：勾選項目的合計與較前一根長條的變動（年度模式中 2012→2019、2019→2023 為多年累計變動）；區塊夠大的項目在長條內標數值。<b>點任一根長條</b>可把它設為「本期」，下方的變動拆解改成這根與前一根比較；再點一次回到最新一期。年度取各年第 4 季底存量；虛線空格表示中間略過的年份。</p>
  <section class="raw">
@@ -143,10 +150,12 @@ footer a{color:inherit}
 {
 const D = /*__NW_DATA__*/null;
 const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>`var(${v})`);
-const st = {group:'all', freq:'A', unit:'T', off:{assets:[], liab:[], dep:[], bond:[]}, focus:null};
+const st = {group:'all', freq:'A', unit:'T', bmode:'S', off:{assets:[], liab:[], dep:[], bond:[], bondf:['BOND_CORP']}, focus:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('nw-state')||'{}')); } catch(e) {}
 if (!st.off || typeof st.off !== 'object') st.off = {};
 for (const k of ['assets','liab','dep','bond']) if (!Array.isArray(st.off[k])) st.off[k] = [];
+if (!Array.isArray(st.off.bondf)) st.off.bondf = ['BOND_CORP'];
+if (st.bmode !== 'F') st.bmode = 'S';
 st.focus = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G = () => D.groups[st.group];
@@ -331,6 +340,115 @@ function breakdown(boxId, rowsIn, cfg) {
     (lead.length ? `<p class="lead">主要來源：${lead.map(r => `<b>${esc(r.zh)} ${esc(sgn(r.d))}</b>${esc(share(r))}`).join('；')}</p>` : '');
 }
 
+// ---- net purchases (transactions) ----
+// flow over a bar's period: one quarter, or (annual mode) the calendar year up to that quarter.
+// Units: billions of dollars, or dollars per household.
+const FK = {BOND_TSY: 'F_TSY', BOND_AGY: 'F_AGY', BOND_MUNI: 'F_MUNI', BOND_CORP: 'F_CORP', MMF: 'F_MMF', DEBT: 'F_DEBT'};
+function fval(q, id) {
+  const Q = G().quarters, d = Q[q], k = FK[id]; if (!d || !k) return null;
+  const qs_ = st.freq === 'A' ? [1, 2, 3, 4].map(i => yr(q) + 'Q' + i).filter(x => x <= q) : [q];
+  let sum = 0;
+  for (const x of qs_) { if (!Q[x] || Q[x][k] == null) return null; sum += Q[x][k]; }
+  return st.unit === 'T' ? sum / 1e3 : sum * 1e6 / d.HH;
+}
+const fUnit = () => st.unit === 'T' ? '十億美元' : '美元／戶';
+const ffmt = v => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', {maximumFractionDigits: Math.abs(v) < 10 ? 1 : 0});
+const flabel = q => {
+  if (st.freq !== 'A') return q;
+  const n = +q.slice(-1); return n === 4 ? q.slice(0, 4) : `${q.slice(0, 4)} Q1–Q${n}`;
+};
+function niceRange(lo, hi) {
+  lo = Math.min(0, lo); hi = Math.max(0, hi);
+  const span = hi - lo || 1, p = 10 ** Math.floor(Math.log10(span / 5));
+  const step = [1, 2, 2.5, 5, 10].map(c => c * p).find(x => span / x <= 6);
+  return {step, lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step};
+}
+function drawFlow(svgId, cfg) {
+  const svg = document.getElementById(svgId);
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 320;
+  const {sl, list, focus} = chartPeriods();
+  const L = 52, R = 8, T = 22, B = 26;
+  const units = sl.reduce((a, s) => a + (s.gap ? .45 : 1), 0);
+  const uw = (W - L - R) / units, bw = Math.min(64, uw * .62);
+  const series = selected(cfg);
+  const stack = q => { let pos = 0, neg = 0; series.forEach(se => { const v = fval(q, se.id) || 0; v > 0 ? pos += v : neg += v; }); return [neg, pos]; };
+  const net = q => series.reduce((a, se) => a + (fval(q, se.id) || 0), 0);
+  const ext = list.map(stack);
+  const sc = niceRange(Math.min(...ext.map(e => e[0])) * 1.08, Math.max(...ext.map(e => e[1])) * 1.08);
+  const y = v => T + (H - T - B) * (sc.hi - v) / (sc.hi - sc.lo);
+  let h = '';
+  for (let v = sc.lo; v <= sc.hi + sc.step / 2; v += sc.step) {
+    const yy = y(v);
+    h += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)"/>`;
+    h += `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--muted)">${esc(ffmt(+v.toFixed(2)).replace('+', ''))}</text>`;
+  }
+  if (!series.length) h += `<text x="${(L + W) / 2}" y="${H / 2}" text-anchor="middle" font-size="14" fill="var(--muted)">未勾選任何項目</text>`;
+  let x = L, prevQ = null;
+  sl.forEach(s => {
+    const w = (s.gap ? .45 : 1) * uw, cx = x + w / 2;
+    if (s.gap) {
+      h += `<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="var(--line2)" stroke-dasharray="3 4"/>`;
+      h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="var(--muted)">⋯</text>`;
+      x += w; return;
+    }
+    const q = s.q, isF = q === focus;
+    if (isF && list.length > 1) h += `<rect x="${x + 2}" y="${T - 4}" width="${w - 4}" height="${H - B - T + 4}" rx="6" fill="var(--head)"/>`;
+    let pos = 0, neg = 0;
+    series.forEach(se => {
+      const v = fval(q, se.id) || 0; if (!v) return;
+      const a = v > 0 ? pos : neg, b = a + v; v > 0 ? pos = b : neg = b;
+      const y0 = y(Math.max(a, b)), y1 = y(Math.min(a, b)), hgt = Math.max(0, y1 - y0 - 1.5);
+      h += `<rect x="${cx-bw/2}" y="${y0 + (v > 0 ? 1.5 : 0)}" width="${bw}" height="${hgt}" rx="2" fill="${se.color}"/>`;
+      const txt = ffmt(v);
+      if (series.length > 1 && hgt >= 16 && bw >= 30 && txt.length * 6.2 <= bw - 2)
+        h += `<text x="${cx}" y="${y0 + (v > 0 ? 1.5 : 0) + hgt / 2 + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${se.ink}" pointer-events="none">${esc(txt)}</text>`;
+    });
+    if (series.length) {
+      const n = net(q), yn = y(n);
+      h += `<line x1="${cx - bw/2 - 5}" x2="${cx + bw/2 + 5}" y1="${yn}" y2="${yn}" stroke="var(--ink)" stroke-width="2.5"/>`;
+      const ly = n >= 0 ? y(pos) - 6 : y(neg) + 15;
+      h += `<text x="${cx}" y="${ly}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${n < 0 ? 'var(--coral)' : 'var(--pos)'}">${esc(ffmt(n))}</text>`;
+    }
+    h += `<text x="${cx}" y="${H-B+17}" text-anchor="middle" font-size="12" fill="${isF ? 'var(--ink)' : 'var(--muted)'}" font-weight="${isF ? 700 : 400}">${esc(flabel(q))}</text>`;
+    h += `<rect x="${x}" y="${T-4}" width="${w}" height="${H-B-T+4}" fill="transparent" data-q="${q}" data-p="${prevQ||''}" style="cursor:pointer"/>`;
+    prevQ = q; x += w;
+  });
+  h += `<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-opacity=".5"/>`;
+  svg.innerHTML = h;
+  svg.onmousemove = ev => {
+    const r = ev.target.closest('rect[data-q]'); if (!r || !series.length) return hideTip();
+    const q = r.dataset.q;
+    const rows = series.slice().reverse().map(se => `<tr><td><i style="background:${se.color}"></i>${esc(se.zh)}</td><td>${esc(ffmt(fval(q, se.id)))}</td></tr>`).join('');
+    showTip(ev, `<div class="t">${esc(flabel(q))} 淨買入</div><table>${rows}<tr class="tot"><td>${allOn(cfg) ? '合計' : '勾選合計'}</td><td>${esc(ffmt(net(q)))}</td></tr></table><div style="color:var(--muted);margin-top:3px">${esc(fUnit())}；正 = 淨買入，負 = 淨賣出；點長條可設為本期</div>`);
+  };
+  svg.onmouseleave = hideTip;
+  svg.onclick = ev => {
+    const r = ev.target.closest('rect[data-q]'); if (!r) return;
+    const q = r.dataset.q;
+    st.focus = st.focus === q || q === list[list.length - 1] || !r.dataset.p ? null : q;
+    hideTip(); render();
+  };
+}
+function flowBreakdown(boxId, cfg) {
+  const box = document.getElementById(boxId);
+  const {focus, prev} = chartPeriods();
+  const rows = selected(cfg).map(r => ({...r, d: fval(focus, r.id), p: prev ? fval(prev, r.id) : null})).filter(r => r.d != null);
+  if (!rows.length) { box.innerHTML = '<h3>淨買賣 <small>未勾選任何項目</small></h3>'; return; }
+  rows.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const mx = Math.max(...rows.map(r => Math.abs(r.d))) || 1, tot = rows.reduce((s, r) => s + r.d, 0);
+  const ptot = prev ? rows.reduce((s, r) => s + (r.p || 0), 0) : null;
+  const buy = rows.filter(r => r.d > 0).sort((a, b) => b.d - a.d)[0], sell = rows.filter(r => r.d < 0).sort((a, b) => a.d - b.d)[0];
+  box.innerHTML =
+    `<h3>淨買賣：${esc(flabel(focus))} <small>（${esc(fUnit())}；右側灰字為前一根 ${esc(prev ? flabel(prev) : '')}）</small></h3><div class="g">` +
+    rows.map(r => {
+      const w = Math.abs(r.d) / mx * 50, pos = r.d >= 0 ? `left:50%;width:${w}%` : `left:${50 - w}%;width:${w}%`;
+      return `<div class="r"><span class="nm"><i style="background:${r.color}"></i>${esc(r.zh)}</span><span class="trk"><span class="bar" style="${pos};background:${r.color}"></span></span>` +
+        `<span class="v">${esc(ffmt(r.d))} <small>${prev ? esc(ffmt(r.p)) : ''}</small></span></div>`;
+    }).join('') +
+    `<div class="r tot"><span class="nm"><b>${allOn(cfg) ? '合計' : '勾選合計'}</b></span><span></span><span class="v"><b>${esc(ffmt(tot))}</b> <small>${ptot == null ? '' : esc(ffmt(ptot))}</small></span></div></div>` +
+    `<p class="lead">${buy ? `淨買入最多：<b>${esc(buy.zh)} ${esc(ffmt(buy.d))}</b>` : '沒有淨買入的項目'}；${sell ? `淨賣出最多：<b>${esc(sell.zh)} ${esc(ffmt(sell.d))}</b>` : '沒有淨賣出的項目'}</p>`;
+}
+
 function legend(id, cfg) {
   const el = document.getElementById(id);
   if (!cfg.key || cfg.series.length < 2) {
@@ -357,7 +475,7 @@ const CFG = {
   assets: () => ({key: 'assets', total: 'TA', base: '資產', series: ser(D.items.assets)}),
   liab: () => ({key: 'liab', total: 'TL', base: '負債', series: ser(D.items.liabilities)}),
   dep: () => ({key: 'dep', total: 'DEP', base: '存款', series: st.group === 'all' ? ser(D.items.deposits) : [{id: 'DEP', zh: '存款', color: COLORS[0], ink: 'var(--k1)'}]}),
-  bond: () => ({key: 'bond', total: null, base: '債券＋MMF', series: st.group === 'all'
+  bond: () => ({key: st.bmode === 'F' ? 'bondf' : 'bond', total: null, base: '債券＋MMF', series: st.group === 'all'
     ? ser(D.items.bonds.concat([{id: 'MMF', zh: '貨幣市場基金'}]))
     : ser([{id: 'DEBT', zh: '債券'}, {id: 'MMF', zh: '貨幣市場基金'}])}),
   nw: () => ({key: null, total: 'NW', base: '淨值', series: [{id: 'NW', zh: '淨值', color: 'var(--nw)', ink: 'var(--knw)'}]}),
@@ -413,8 +531,18 @@ function render() {
   figs();
   const A = CFG.assets(), Lb = CFG.liab(), Dp = CFG.dep(), N = CFG.nw(), Bd = CFG.bond();
   legend('lg-assets', A); legend('lg-liab', Lb); legend('lg-dep', Dp); legend('lg-bond', Bd);
-  drawStack('c-assets', A); drawStack('c-liab', Lb); drawStack('c-nw', N); drawStack('c-dep', Dp); drawStack('c-bond', Bd);
-  breakdown('b-bond', selected(Bd), Bd);
+  drawStack('c-assets', A); drawStack('c-liab', Lb); drawStack('c-nw', N); drawStack('c-dep', Dp);
+  const flow = st.bmode === 'F' && st.group === 'all';
+  document.querySelectorAll('#f-bmode button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.v === (flow ? 'F' : 'S'));
+    b.disabled = b.dataset.v === 'F' && st.group !== 'all';
+    b.title = b.disabled ? 'DFA 沒有交易流量資料，只有全體家戶能看淨買賣' : '';
+  });
+  document.getElementById('bond-unit').textContent = flow
+    ? `${fUnit()}；${st.freq === 'A' ? '當年累計淨買入（最新一年為年初至今）' : '當季淨買入（未季調）'}；正 = 淨買入、負 = 淨賣出，黑線 = 勾選項目淨額`
+    : unitLabel() + (st.group !== 'all' ? '　（淨買賣只有全體家戶有資料）' : '');
+  if (flow) { drawFlow('c-bond', Bd); flowBreakdown('b-bond', Bd); }
+  else { drawStack('c-bond', Bd); breakdown('b-bond', selected(Bd), Bd); }
   breakdown('b-assets', selected(A), A);
   breakdown('b-liab', selected(Lb), Lb);
   breakdown('b-dep', selected(Dp), Dp);
@@ -423,7 +551,9 @@ function render() {
   document.getElementById('dep-note').textContent = st.group === 'all'
     ? '活存 = 支票存款與現金；定期與儲蓄存款含可隨時提領的儲蓄存款（MMDA）。2020 年 4 月 Reg D 取消儲蓄存款每月提領次數限制後，銀行把大量儲蓄存款改列為支票存款，2020Q2 起活存大增、定存儲蓄減少，屬分類變動。'
     : 'DFA 只公布存款合計（支票、定期與儲蓄存款），無法拆分活存與定存。';
-  document.getElementById('bond-note').textContent = st.group === 'all'
+  document.getElementById('bond-note').textContent = flow
+    ? '淨買賣 = Z.1 的交易流量（transactions，FU 序列，未季調），不含價格重估，所以是家戶實際買進減賣出的金額（含到期與發行人贖回，到期未再投資也算淨賣出）。公債／機構債／市政債用「家戶＋非營利組織」的流量扣掉非營利組織的部分估算。注意：Z.1 的家戶部門是「總量減去其他所有部門」的剩餘項，會吸收統計誤差，也可能含其他未辨識的投資人，適合看方向和大小，不宜當成精確的散戶買賣。公司與外國債尤其如此（存量 2015 年起為 0，流量卻常有 ±2,000 億），預設不勾選。'
+    : st.group === 'all'
     ? '只含家戶直接持有的債券，不含透過債券基金、ETF、退休金間接持有的部分（債券基金在「股票」的共同基金裡）。Z.1 只公布家戶的「美國政府＋市政債」合計，公債、機構債、市政債的拆分用「家戶＋非營利組織」的比例分攤（非營利組織約占 1–5%），屬估算。家戶部門是 Z.1 的剩餘項，直接持有的公司與外國債 2015Q4 起為 0。'
     : 'DFA 只公布債券合計（美國政府與市政債；公司與外國債為 0），無法再拆。只含直接持有，不含債券基金與退休金間接持有。';
   table();
@@ -441,6 +571,10 @@ for (const [id, k] of [['f-group','group'],['f-freq','freq'],['f-unit','unit']])
     const b = e.target.closest('button'); if (!b) return;
     st[k] = b.dataset.v; st.focus = null; render();
   });
+document.getElementById('f-bmode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  st.bmode = b.dataset.v; st.focus = null; render();
+});
 if (!D.groups[st.group]) st.group = 'all';
 render();
 let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 80); });
