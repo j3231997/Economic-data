@@ -128,6 +128,7 @@ footer a{color:inherit}
   <div class="card"><h2>負債</h2><div class="u" data-unit></div><div class="legend" id="lg-liab"></div><svg class="chart" id="c-liab"></svg><div class="brk" id="b-liab"></div></div>
   <div class="card"><h2>淨值 Net worth</h2><div class="u" data-unit></div><div class="legend"><span style="color:var(--muted)">下方拆解：淨值變動 = 各項資產變動 − 各項負債變動</span></div><svg class="chart" id="c-nw"></svg><div class="brk" id="b-nw"></div></div>
   <div class="card"><h2>存款</h2><div class="u" data-unit></div><div class="legend" id="lg-dep"></div><svg class="chart" id="c-dep"></svg><div class="brk" id="b-dep"></div><p class="note" id="dep-note"></p></div>
+  <div class="card"><h2>債券與貨幣市場基金</h2><div class="u" data-unit></div><div class="legend" id="lg-bond"></div><svg class="chart" id="c-bond"></svg><div class="brk" id="b-bond"></div><p class="note" id="bond-note"></p></div>
  </div>
  <p class="note">長條上方：勾選項目的合計與較前一根長條的變動（年度模式中 2012→2019、2019→2023 為多年累計變動）；區塊夠大的項目在長條內標數值。<b>點任一根長條</b>可把它設為「本期」，下方的變動拆解改成這根與前一根比較；再點一次回到最新一期。年度取各年第 4 季底存量；虛線空格表示中間略過的年份。</p>
  <section class="raw">
@@ -142,10 +143,10 @@ footer a{color:inherit}
 {
 const D = /*__NW_DATA__*/null;
 const COLORS = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(v=>`var(${v})`);
-const st = {group:'all', freq:'A', unit:'T', off:{assets:[], liab:[], dep:[]}, focus:null};
+const st = {group:'all', freq:'A', unit:'T', off:{assets:[], liab:[], dep:[], bond:[]}, focus:null};
 try { Object.assign(st, JSON.parse(localStorage.getItem('nw-state')||'{}')); } catch(e) {}
 if (!st.off || typeof st.off !== 'object') st.off = {};
-for (const k of ['assets','liab','dep']) if (!Array.isArray(st.off[k])) st.off[k] = [];
+for (const k of ['assets','liab','dep','bond']) if (!Array.isArray(st.off[k])) st.off[k] = [];
 st.focus = null;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G = () => D.groups[st.group];
@@ -158,7 +159,9 @@ const val = (q, k) => {
   return st.unit === 'T' ? d[k] / 1e6 : d[k] * 1e3 / d.HH;
 };
 const unitLabel = () => st.unit === 'T' ? '兆美元' : '千美元／戶';
-const fmt = v => v == null ? '–' : st.unit === 'T' ? (Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) : v.toLocaleString('en-US',{maximumFractionDigits:1, minimumFractionDigits:1});
+const fmt = (v, dp) => v == null ? '–' : st.unit === 'T'
+  ? v.toFixed(dp ?? (Math.abs(v) >= 10 ? 1 : Math.abs(v) >= .1 || v === 0 ? 2 : 3))
+  : v.toLocaleString('en-US',{maximumFractionDigits: dp ?? 1, minimumFractionDigits: dp ?? 1});
 const pct = (a, b) => a == null || b == null || !b ? null : (a / b - 1) * 100;
 const fpct = p => p == null ? '' : Math.abs(p) < .05 ? '0.0%' : (p > 0 ? '+' : '−') + Math.abs(p).toFixed(1) + '%';
 const plabel = q => st.freq === 'A' && q.endsWith('Q4') && q !== G().latest ? q.slice(0,4) : q;
@@ -302,13 +305,15 @@ function breakdown(boxId, rowsIn, cfg) {
   if (!prev) { box.innerHTML = ''; return; }
   const rows = rowsIn.map(r => {
     const a = val(focus, r.id), b = val(prev, r.id);
-    return {...r, d: a == null || b == null ? null : (a - b) * (r.sign || 1)};
+    return {...r, d: a == null || b == null || (!a && !b) ? null : (a - b) * (r.sign || 1)};
   }).filter(r => r.d != null);
   if (!rows.length) { box.innerHTML = '<h3>變動拆解 <small>未勾選任何項目</small></h3>'; return; }
   const base = total(cfg, prev), tot = rows.reduce((s, r) => s + r.d, 0);
   const mx = Math.max(...rows.map(r => Math.abs(r.d))) || 1;
   rows.sort((p, q) => Math.abs(q.d) - Math.abs(p.d));
-  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
+  // enough decimals that the largest change shows at least two significant digits
+  const dp = Math.min(4, Math.max(st.unit === 'T' ? 2 : 1, Math.ceil(-Math.log10(mx)) + 1));
+  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), dp);
   const pp = v => base ? (v / Math.abs(base) * 100) : null;
   const fpp = v => v == null ? '' : (Math.abs(v) < .005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2)) + 'pp';
   const lead = rows.filter(r => Math.abs(r.d) > 0).slice(0, 2);
@@ -352,6 +357,9 @@ const CFG = {
   assets: () => ({key: 'assets', total: 'TA', base: '資產', series: ser(D.items.assets)}),
   liab: () => ({key: 'liab', total: 'TL', base: '負債', series: ser(D.items.liabilities)}),
   dep: () => ({key: 'dep', total: 'DEP', base: '存款', series: st.group === 'all' ? ser(D.items.deposits) : [{id: 'DEP', zh: '存款', color: COLORS[0], ink: 'var(--k1)'}]}),
+  bond: () => ({key: 'bond', total: null, base: '債券＋MMF', series: st.group === 'all'
+    ? ser(D.items.bonds.concat([{id: 'MMF', zh: '貨幣市場基金'}]))
+    : ser([{id: 'DEBT', zh: '債券'}, {id: 'MMF', zh: '貨幣市場基金'}])}),
   nw: () => ({key: null, total: 'NW', base: '淨值', series: [{id: 'NW', zh: '淨值', color: 'var(--nw)', ink: 'var(--knw)'}]}),
 };
 
@@ -371,6 +379,7 @@ function table() {
   D.items.assets.forEach(s => {
     rows.push({k: s.id, n: s.zh, sub: true});
     if (s.id === 'DEP' && st.group === 'all') D.items.deposits.forEach(x => rows.push({k: x.id, n: '└ ' + x.zh, sub: true}));
+    if (s.id === 'DEBT' && st.group === 'all') D.items.bonds.forEach(x => rows.push({k: x.id, n: '└ ' + x.zh + (x.id === 'BOND_CORP' ? '' : '（估）'), sub: true}));
   });
   rows.push({sec: '負債'});
   rows.push({k: 'TL', n: '負債總額', tot: true});
@@ -402,9 +411,10 @@ function render() {
     `${g.label}｜${g.source}｜最新 ${g.latest}｜Z.1 公布 ${D.z1_release || ''}（最新 ${D.latest}），DFA 最新 ${D.latest_dfa}`;
   document.querySelectorAll('[data-unit]').forEach(e => e.textContent = unitLabel());
   figs();
-  const A = CFG.assets(), Lb = CFG.liab(), Dp = CFG.dep(), N = CFG.nw();
-  legend('lg-assets', A); legend('lg-liab', Lb); legend('lg-dep', Dp);
-  drawStack('c-assets', A); drawStack('c-liab', Lb); drawStack('c-nw', N); drawStack('c-dep', Dp);
+  const A = CFG.assets(), Lb = CFG.liab(), Dp = CFG.dep(), N = CFG.nw(), Bd = CFG.bond();
+  legend('lg-assets', A); legend('lg-liab', Lb); legend('lg-dep', Dp); legend('lg-bond', Bd);
+  drawStack('c-assets', A); drawStack('c-liab', Lb); drawStack('c-nw', N); drawStack('c-dep', Dp); drawStack('c-bond', Bd);
+  breakdown('b-bond', selected(Bd), Bd);
   breakdown('b-assets', selected(A), A);
   breakdown('b-liab', selected(Lb), Lb);
   breakdown('b-dep', selected(Dp), Dp);
@@ -413,6 +423,9 @@ function render() {
   document.getElementById('dep-note').textContent = st.group === 'all'
     ? '活存 = 支票存款與現金；定期與儲蓄存款含可隨時提領的儲蓄存款（MMDA）。2020 年 4 月 Reg D 取消儲蓄存款每月提領次數限制後，銀行把大量儲蓄存款改列為支票存款，2020Q2 起活存大增、定存儲蓄減少，屬分類變動。'
     : 'DFA 只公布存款合計（支票、定期與儲蓄存款），無法拆分活存與定存。';
+  document.getElementById('bond-note').textContent = st.group === 'all'
+    ? '只含家戶直接持有的債券，不含透過債券基金、ETF、退休金間接持有的部分（債券基金在「股票」的共同基金裡）。Z.1 只公布家戶的「美國政府＋市政債」合計，公債、機構債、市政債的拆分用「家戶＋非營利組織」的比例分攤（非營利組織約占 1–5%），屬估算。家戶部門是 Z.1 的剩餘項，直接持有的公司與外國債 2015Q4 起為 0。'
+    : 'DFA 只公布債券合計（美國政府與市政債；公司與外國債為 0），無法再拆。只含直接持有，不含債券基金與退休金間接持有。';
   table();
   const carry = D.groups.all.hh_carried || [];
   document.getElementById('foot').innerHTML =

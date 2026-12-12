@@ -47,6 +47,13 @@ LIABS = [
     ("CC", "消費信貸", "Consumer credit"),
     ("OTL", "其他負債", "Depository loans n.e.c., other loans, deferred life insurance premiums"),
 ]
+# Directly held debt securities of households (all households only; DFA has just the total).
+BONDS = [
+    ("BOND_TSY", "美國公債", "Treasury securities (incl. savings bonds)"),
+    ("BOND_AGY", "機構與 GSE 債（含 MBS）", "Agency- and GSE-backed securities"),
+    ("BOND_MUNI", "市政債", "Municipal securities"),
+    ("BOND_CORP", "公司與外國債", "Corporate and foreign bonds"),
+]
 DEPOSITS = [
     ("DEP_CHK", "支票存款與現金（活存）", "Checkable deposits and currency"),
     ("DEP_TSD", "定期與儲蓄存款", "Time and savings deposits"),
@@ -63,6 +70,10 @@ Z1 = {
     "EQ2": "FL152090205",  # proprietors' equity in noncorporate business
     "PEN": "FL153050005",
     "MORT": "FL153165105", "CC": "FL153166000",
+    # bonds: B.101.h only has U.S. government + municipal (households) and corporate & foreign bonds;
+    # the Treasury / agency / municipal split exists for households + nonprofits (sector 15) only.
+    "GM": "FL193061005", "BOND_CORP": "FL193063005",
+    "TSY15": "FL153061105", "AGY15": "FL153061705", "MUNI15": "FL153062005",
 }
 
 # DFA columns -> display items.
@@ -125,6 +136,13 @@ def fetch_z1() -> dict:
         d["EQ"] = v["EQ1"] + v["EQ2"]
         d["OTA"] = d["TA"] - sum(d[k] for k, *_ in ASSETS if k != "OTA")
         d["OTL"] = d["TL"] - d["MORT"] - d["CC"]
+        # households' Treasury / agency / municipal = sector-15 split scaled to the households-only total
+        # (nonprofits hold ~1% of these and publish no split)
+        s15 = v["TSY15"] + v["AGY15"] + v["MUNI15"]
+        f = v["GM"] / s15 if s15 else 0
+        d["BOND_TSY"], d["BOND_AGY"], d["BOND_MUNI"] = v["TSY15"] * f, v["AGY15"] * f, v["MUNI15"] * f
+        d["BOND_CORP"] = v["BOND_CORP"]
+        d["BOND_SCALE"] = f
         res[q] = d
     return res
 
@@ -199,6 +217,7 @@ def main() -> None:
             "assets": [dict(zip(("id", "zh", "en"), x)) for x in ASSETS],
             "liabilities": [dict(zip(("id", "zh", "en"), x)) for x in LIABS],
             "deposits": [dict(zip(("id", "zh", "en"), x)) for x in DEPOSITS],
+            "bonds": [dict(zip(("id", "zh", "en"), x)) for x in BONDS],
         },
         "sources": {"z1": Z1_ZIP, "dfa": DFA_CSV, "z1_series": Z1, "dfa_columns": DFA},
         "groups": groups,
@@ -213,6 +232,13 @@ def main() -> None:
         d = g["quarters"][q]
         print(f"  {g['label']:10s} {q}: assets {d['TA']/1e6:7.2f}T  liabilities {d['TL']/1e6:6.2f}T  "
               f"net worth {d['NW']/1e6:7.2f}T  deposits {d['DEP']/1e6:6.2f}T  households {d['HH']/1e6:6.2f}M")
+        if gk == "all":
+            print(f"             bonds: Treasury {d['BOND_TSY']/1e6:.2f}T  agency {d['BOND_AGY']/1e6:.2f}T  "
+                  f"municipal {d['BOND_MUNI']/1e6:.2f}T  corporate {d['BOND_CORP']/1e6:.2f}T  "
+                  f"(sector-15 scale {d['BOND_SCALE']:.3f})  MMF {d['MMF']/1e6:.2f}T")
+            bad = [x for x in g["quarters"] if abs(sum(g["quarters"][x][k] for k, *_ in BONDS) - g["quarters"][x]["DEBT"]) > 1]
+            if bad:
+                print(f"  WARNING: bond parts do not add to debt securities in {bad[:4]}")
         chk = d["TA"] - d["TL"] - d["NW"]
         if abs(chk) > 0.002 * d["TA"]:
             print(f"  WARNING: {gk} {q} assets - liabilities - net worth = {chk:,.0f}")
