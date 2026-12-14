@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPI 二手車 vs Manheim</title>
+<meta name="claude:search" content="Compares the US CPI used cars and trucks index with the Manheim Used Vehicle Value Index (wholesale used-car prices) from January 2025 onward. Shows both series rebased to 100, a lag slider that shifts Manheim forward to test lead time, month-over-month and year-over-year charts, a correlation table by lag, and the monthly data. A two-line chart and scatter-style correlation study.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef5f1);--mut:light-dark(#555,#9fb3a9);--line:light-dark(#e4e4e4,#1d3a2e);--em:#00a86b;--pk:light-dark(#ffd6e0,#3a1a24);--cp:light-dark(#1d4ed8,#7fa8ff);--mh:light-dark(#00875a,#2fd69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+header{background:var(--em);color:#fff}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header .w{padding-block:28px 22px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.08;margin:0 0 10px;font-weight:800}
+header p{margin:0;max-width:70ch;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;background:var(--pk)}
+.fig{padding:18px 20px;border-right:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.fig b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.fig span{font-size:14px;color:var(--mut)}
+.fig .k{font-size:14px;font-weight:600}
+section{padding:26px 0;border-top:1px solid var(--line)}
+h2{font-size:22px;margin:0 0 6px;line-height:1.25}
+.note{color:var(--mut);font-size:14px;margin:0 0 12px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:8px 0 10px}
+.ctl label{font-weight:600}
+input[type=range]{width:min(320px,100%);height:44px;accent-color:var(--em)}
+.st{flex-wrap:nowrap}.st label{flex:none;min-width:8.5em}.sw{flex:1;position:relative;padding-bottom:16px}.sw input{width:100%}.yrs{position:absolute;left:8px;right:8px;bottom:0;height:14px;font-size:12px;color:var(--mut)}.yrs span{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.st{flex-wrap:wrap}}
+.r{font-size:26px;font-weight:800}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+svg{width:100%;display:block;overflow:visible}
+svg text{fill:var(--mut);font-size:12px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:4px;font-size:13px;display:none;z-index:9;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.hl{font-weight:800}
+.pos{color:var(--mh)}.neg{color:var(--cp)}
+footer{padding:22px 0 36px;color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+</style></head><body>
+<header><div class="w">
+<h1 id="h1">Manheim 和 CPI 二手車</h1>
+<p id="lede"></p>
+</div></header>
+<div class="figs" id="figs"></div>
+<main class="w">
+<section>
+<h2>兩條指數，<span id="s0">2025/01</span> = 100</h2>
+<p class="note">都是季調。「起點」決定畫圖和算相關係數的期間（2015/01 起）；「Manheim 領先」把 Manheim 往右移 N 個月（批發價領先零售價的假設）。</p>
+<div class="ctl st"><label for="st">起點：<span id="stv">2025-01</span></label><div class="sw"><input type="range" id="st" min="0" max="0" step="1" value="0"><div class="yrs" id="yrs"></div></div></div>
+<div class="ctl"><label for="lag">Manheim 領先：<span id="lagv">0</span> 個月</label><input type="range" id="lag" min="0" max="6" step="1" value="0">
+<div>水準相關 <span class="r" id="rl"></span></div><div>3 個月變動相關 <span class="r" id="r3"></span></div></div>
+<div class="leg"><span><i style="background:var(--mh)"></i>Manheim 批發二手車價值指數</span><span><i style="background:var(--cp)"></i>CPI 二手車與卡車</span></div>
+<svg id="c1" height="340"></svg>
+</section>
+<section class="two">
+<div><h2>年增率（YoY %）</h2><p class="note">都用季調指數計算。Manheim 依上方滑桿位移。</p><svg id="c2" height="260"></svg></div>
+<div><h2>月增率（MoM %）</h2><p class="note">長條：CPI；線：Manheim（位移後）。</p><svg id="c3" height="260"></svg></div>
+</section>
+<section>
+<h2>各領先月數的相關係數</h2>
+<p class="note" id="cn"></p>
+<div class="scroll"><table id="ct"></table></div>
+</section>
+<section>
+<h2>逐月數據</h2>
+<div class="scroll"><table id="dt"></table></div>
+</section>
+</main>
+<footer><div class="w">資料來源：<a href="https://www.bls.gov/cpi/">BLS CPI-U</a>（Used cars and trucks, CUSR0000SETA02，季調，經 FRED）；<a id="mha" href="https://www.coxautoinc.com/insights/manheim-used-vehicle-value-index/">Cox Automotive Manheim Used Vehicle Value Index</a>（1997 年 1 月 = 100，季調，每月 Excel）。資料抓取時間：<span id="fa"></span>。樣本期間短時，相關係數的雜訊大，只能當參考。</div></footer>
+<div class="tip" id="tip"></div>
+<script>
+{
+const D={"cpi":{"2015-01":144.875,"2015-02":147.264,"2015-03":147.694,"2015-04":148.404,"2015-05":149.29,"2015-06":149.48,"2015-07":149.078,"2015-08":148.295,"2015-09":147.554,"2015-10":146.397,"2015-11":144.85,"2015-12":143.955,"2016-01":144.638,"2016-02":143.979,"2016-03":143.659,"2016-04":145.475,"2016-05":146.416,"2016-06":144.887,"2016-07":143.27,"2016-08":142.803,"2016-09":144.851,"2016-10":142.217,"2016-11":139.975,"2016-12":139.457,"2017-01":138.761,"2017-02":138.713,"2017-03":139.232,"2017-04":138.596,"2017-05":138.601,"2017-06":137.691,"2017-07":136.872,"2017-08":136.875,"2017-09":135.033,"2017-10":137.803,"2017-11":138.261,"2017-12":138.123,"2018-01":138.559,"2018-02":138.643,"2018-03":138.212,"2018-04":137.876,"2018-05":138.533,"2018-06":137.952,"2018-07":137.608,"2018-08":138.093,"2018-09":136.92,"2018-10":138.247,"2018-11":139.763,"2018-12":140.18,"2019-01":142.214,"2019-02":142.272,"2019-03":141.218,"2019-04":139.895,"2019-05":138.573,"2019-06":138.241,"2019-07":138.132,"2019-08":138.686,"2019-09":138.694,"2019-10":139.701,"2019-11":139.579,"2019-12":140.088,"2020-01":139.424,"2020-02":140.593,"2020-03":141.667,"2020-04":138.89,"2020-05":137.922,"2020-06":134.156,"2020-07":136.77,"2020-08":144.102,"2020-09":152.968,"2020-10":155.964,"2020-11":154.817,"2020-12":154.216,"2021-01":153.361,"2021-02":153.647,"2021-03":154.93,"2021-04":168.006,"2021-05":178.929,"2021-06":194.846,"2021-07":193.734,"2021-08":190.066,"2021-09":190.308,"2021-10":197.214,"2021-11":203.485,"2021-12":211.728,"2022-01":215.494,"2022-02":216.876,"2022-03":209.646,"2022-04":206.194,"2022-05":207.673,"2022-06":208.687,"2022-07":206.552,"2022-08":204.837,"2022-09":203.94,"2022-10":201.171,"2022-11":196.659,"2022-12":193.008,"2023-01":190.423,"2023-02":187.711,"2023-03":186.619,"2023-04":192.647,"2023-05":198.793,"2023-06":197.601,"2023-07":194.701,"2023-08":191.078,"2023-09":187.65,"2023-10":186.879,"2023-11":189.444,"2023-12":190.57,"2024-01":183.189,"2024-02":185.254,"2024-03":184.6,"2024-04":181.983,"2024-05":180.577,"2024-06":177.965,"2024-07":175.308,"2024-08":174.703,"2024-09":175.834,"2024-10":177.734,"2024-11":179.904,"2024-12":181.705,"2025-01":184.891,"2025-02":186.557,"2025-03":185.728,"2025-04":184.8,"2025-05":183.664,"2025-06":182.833,"2025-07":183.746,"2025-08":185.259,"2025-09":184.869,"2025-10":186.111,"2025-11":186.298,"2025-12":184.668,"2026-01":181.269,"2026-02":180.589,"2026-03":179.83,"2026-04":179.822,"2026-05":180.005,"2026-06":179.591,"2026-07":180.306,"2026-08":180.965,"2026-09":182.176,"2026-10":179.946,"2026-11":177.127},"mh":{"2014-01":132.7,"2014-02":134.0,"2014-03":135.3,"2014-04":135.9,"2014-05":135.7,"2014-06":135.1,"2014-07":133.7,"2014-08":132.7,"2014-09":132.4,"2014-10":132.8,"2014-11":134.4,"2014-12":135.2,"2015-01":136.7,"2015-02":136.5,"2015-03":135.9,"2015-04":135.5,"2015-05":135.1,"2015-06":135.1,"2015-07":135.4,"2015-08":135.7,"2015-09":136.2,"2015-10":136.7,"2015-11":136.5,"2015-12":137.1,"2016-01":136.6,"2016-02":134.4,"2016-03":133.5,"2016-04":133.9,"2016-05":135.7,"2016-06":137.6,"2016-07":138.5,"2016-08":138.5,"2016-09":138.5,"2016-10":137.6,"2016-11":136.1,"2016-12":136.3,"2017-01":136.2,"2017-02":136.0,"2017-03":135.3,"2017-04":136.0,"2017-05":139.5,"2017-06":141.1,"2017-07":142.1,"2017-08":143.2,"2017-09":147.2,"2017-10":148.7,"2017-11":146.7,"2017-12":143.9,"2018-01":142.9,"2018-02":142.9,"2018-03":142.7,"2018-04":144.6,"2018-05":146.4,"2018-06":147.2,"2018-07":149.4,"2018-08":152.4,"2018-09":152.6,"2018-10":153.7,"2018-11":151.7,"2018-12":150.1,"2019-01":147.7,"2019-02":147.5,"2019-03":148.3,"2019-04":151.0,"2019-05":152.3,"2019-06":153.2,"2019-07":153.2,"2019-08":154.2,"2019-09":152.6,"2019-10":153.0,"2019-11":151.5,"2019-12":153.9,"2020-01":154.5,"2020-02":156.6,"2020-03":154.8,"2020-04":137.2,"2020-05":149.5,"2020-06":162.8,"2020-07":172.4,"2020-08":178.6,"2020-09":175.8,"2020-10":176.6,"2020-11":176.8,"2020-12":175.7,"2021-01":177.9,"2021-02":184.6,"2021-03":195.4,"2021-04":211.7,"2021-05":221.5,"2021-06":218.6,"2021-07":213.0,"2021-08":212.1,"2021-09":223.4,"2021-10":244.0,"2021-11":253.6,"2021-12":257.7,"2022-01":257.7,"2022-02":252.3,"2022-03":243.9,"2022-04":241.3,"2022-05":243.0,"2022-06":239.9,"2022-07":239.6,"2022-08":230.0,"2022-09":223.1,"2022-10":218.2,"2022-11":217.6,"2022-12":219.3,"2023-01":224.8,"2023-02":234.5,"2023-03":238.1,"2023-04":230.8,"2023-05":224.5,"2023-06":215.1,"2023-07":211.7,"2023-08":212.2,"2023-09":214.3,"2023-10":209.4,"2023-11":205.0,"2023-12":204.0,"2024-01":204.0,"2024-02":203.8,"2024-03":203.1,"2024-04":198.4,"2024-05":197.3,"2024-06":196.1,"2024-07":201.6,"2024-08":203.9,"2024-09":203.0,"2024-10":202.8,"2024-11":205.4,"2024-12":204.8,"2025-01":205.6,"2025-02":204.1,"2025-03":202.6,"2025-04":208.2,"2025-05":205.2,"2025-06":208.5,"2025-07":207.4,"2025-08":207.4,"2025-09":207.0,"2025-10":202.9,"2025-11":205.4,"2025-12":205.5,"2026-01":210.5,"2026-02":212.3,"2026-03":215.3,"2026-04":211.9,"2026-05":212.6,"2026-06":212.9,"2026-07":210.0,"2026-08":208.2,"2026-09":205.9,"2026-10":206.8,"2026-11":207.0},"fetched":"2026-12-14 08:56 UTC","article":"https://www.coxautoinc.com/insights/manheim-used-vehicle-value-index-november-2026-trends/"};
+let S='2025-01';
+const ym=(k,n)=>{const[y,m]=k.split('-').map(Number);const t=y*12+m-1+n;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')};
+document.getElementById('fa').textContent=D.fetched;if(D.article)document.getElementById('mha').href=D.article;
+const ALL=Object.keys(D.cpi).sort();let M;
+const ch=(s,k,n)=>{const p=ym(k,-n);return s[k]!=null&&s[p]!=null?(s[k]/s[p]-1)*100:null};
+const corr=(a,b)=>{const n=a.length,ma=a.reduce((x,y)=>x+y)/n,mb=b.reduce((x,y)=>x+y)/n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;sab+=x*y;sa+=x*x;sb+=y*y}return sab/Math.sqrt(sa*sb)};
+const F={level:(s,k)=>s[k]??null,mom:(s,k)=>ch(s,k,1),m3:(s,k)=>ch(s,k,3),yoy:(s,k)=>ch(s,k,12)};
+const R=(f,lag)=>{const a=[],b=[];for(const k of M){const x=F[f](D.mh,ym(k,-lag)),y=F[f](D.cpi,k);if(x!=null&&y!=null){a.push(x);b.push(y)}}return corr(a,b)};
+const fr=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2);
+const fp=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'%';
+const L=ALL.at(-1);
+const tip=document.getElementById('tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+const hideTip=()=>tip.style.display='none';
+let lag=0;
+function frame(svg,vals,pad){const W=svg.clientWidth,H=+svg.getAttribute('height');const P={l:44,r:12,t:10,b:28};let lo=Math.min(...vals),hi=Math.max(...vals);if(pad){lo=Math.min(lo,0);hi=Math.max(hi,0)}const sp=(hi-lo)||1;lo-=sp*.08;hi+=sp*.08;const X=i=>P.l+(W-P.l-P.r)*(i+.5)/M.length,Y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo);const st=Math.pow(10,Math.floor(Math.log10(sp/4)));const step=[1,2,5,10].map(m=>m*st).find(s=>sp/s<=6);let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" '+(Math.abs(v)<1e-9&&pad?'stroke-width="1.5" style="stroke:var(--mut)"':'')+'/><text x="'+(P.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(+v.toFixed(2))+'</text>'}M.forEach((k,i)=>{const yr=+k.slice(0,4);if(M.length>96?(k.endsWith('-01')&&yr%2==0):M.length>36?k.endsWith('-01'):(k.endsWith('-01')||k.endsWith('-07')))g+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+k.replace('-','/')+'</text>'});return{W,H,X,Y,g,P}}
+const path=(pts,X,Y)=>pts.map((v,i)=>v==null?'':(i&&pts[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+function hover(svg,fr,rows){svg.innerHTML+='<rect x="'+fr.P.l+'" y="0" width="'+(fr.W-fr.P.l-fr.P.r)+'" height="'+fr.H+'" fill="transparent" class="hv"/><line class="cur" y1="0" y2="'+(fr.H-fr.P.b)+'" stroke="var(--mut)" stroke-dasharray="3 3" style="display:none"/>';const r=svg.querySelector('.hv'),c=svg.querySelector('.cur');r.onpointermove=e=>{const b=svg.getBoundingClientRect();const i=Math.max(0,Math.min(M.length-1,Math.round((e.clientX-b.left-fr.P.l)/((fr.W-fr.P.l-fr.P.r)/M.length)-.5)));c.setAttribute('x1',fr.X(i));c.setAttribute('x2',fr.X(i));c.style.display='';showTip(e,rows(i))};r.onpointerleave=()=>{c.style.display='none';hideTip()}}
+function draw(){
+ const base=D.mh[ym(S,-lag)];
+ const a=M.map(k=>D.mh[ym(k,-lag)]/base*100),b=M.map(k=>D.cpi[k]/D.cpi[S]*100);
+ let s=document.getElementById('c1'),f=frame(s,[...a,...b]);
+ s.innerHTML=f.g+'<path d="'+path(a,f.X,f.Y)+'" fill="none" stroke="var(--mh)" stroke-width="2.5"/><path d="'+path(b,f.X,f.Y)+'" fill="none" stroke="var(--cp)" stroke-width="2.5"/>';
+ hover(s,f,i=>M[i]+'<br>CPI 二手車 '+D.cpi[M[i]].toFixed(1)+'（'+b[i].toFixed(1)+'）<br>Manheim '+ym(M[i],-lag)+' '+D.mh[ym(M[i],-lag)].toFixed(1)+'（'+a[i].toFixed(1)+'）');
+ const ya=M.map(k=>ch(D.mh,ym(k,-lag),12)),yb=M.map(k=>ch(D.cpi,k,12));
+ s=document.getElementById('c2');f=frame(s,[...ya,...yb].filter(v=>v!=null),1);
+ s.innerHTML=f.g+'<path d="'+path(ya,f.X,f.Y)+'" fill="none" stroke="var(--mh)" stroke-width="2.5"/><path d="'+path(yb,f.X,f.Y)+'" fill="none" stroke="var(--cp)" stroke-width="2.5"/>';
+ hover(s,f,i=>M[i]+'<br>CPI 二手車 YoY '+fp(yb[i])+'<br>Manheim（'+ym(M[i],-lag)+'）'+fp(ya[i]));
+ const ma=M.map(k=>ch(D.mh,ym(k,-lag),1)),mb=M.map(k=>ch(D.cpi,k,1));
+ s=document.getElementById('c3');f=frame(s,[...ma,...mb],1);const bw=(f.W-f.P.l-f.P.r)/M.length*.6;
+ s.innerHTML=f.g+mb.map((v,i)=>'<rect x="'+(f.X(i)-bw/2)+'" width="'+bw+'" y="'+Math.min(f.Y(v),f.Y(0))+'" height="'+Math.abs(f.Y(v)-f.Y(0))+'" fill="var(--cp)" opacity=".75"/>').join('')+'<path d="'+path(ma,f.X,f.Y)+'" fill="none" stroke="var(--mh)" stroke-width="2.5"/>';
+ hover(s,f,i=>M[i]+'<br>CPI 二手車 MoM '+fp(mb[i])+'<br>Manheim（'+ym(M[i],-lag)+'）'+fp(ma[i]));
+}
+function figs(){document.getElementById('figs').innerHTML=[
+ ['Manheim '+L,D.mh[L].toFixed(1),'MoM '+fp(ch(D.mh,L,1))+'　YoY '+fp(ch(D.mh,L,12))],
+ ['CPI 二手車 '+L,D.cpi[L].toFixed(1),'MoM '+fp(ch(D.cpi,L,1))+'　YoY '+fp(ch(D.cpi,L,12))],
+ [S+' 以來','Manheim '+fp((D.mh[L]/D.mh[S]-1)*100),'CPI 二手車 '+fp((D.cpi[L]/D.cpi[S]-1)*100)],
+ ['同月水準相關',fr(R('level',0)),'MoM '+fr(R('mom',0))+'　YoY '+fr(R('yoy',0))]
+].map(([k,b,s])=>'<div class="fig"><div class="k">'+k+'</div><b>'+b+'</b><span>'+s+'</span></div>').join('');
+}
+const cls=v=>v>=0?'pos':'neg';
+function table(){
+ document.getElementById('lagv').textContent=lag;
+ const rl=R('level',lag),r3=R('m3',lag);
+ for(const[id,v]of[['rl',rl],['r3',r3]]){const e=document.getElementById(id);e.textContent=fr(v);e.className='r '+cls(v)}
+ let h='<tr><th>Manheim 領先</th><th>水準</th><th>MoM</th><th>3 個月變動</th><th>YoY</th></tr>';
+ for(let l=0;l<=6;l++)h+='<tr><td'+(l==lag?' class="hl"':'')+'>'+l+' 個月</td>'+['level','mom','m3','yoy'].map(f=>{const v=R(f,l);return'<td class="'+cls(v)+(l==lag?' hl':'')+'">'+fr(v)+'</td>'}).join('')+'</tr>';
+ document.getElementById('ct').innerHTML=h;
+}
+function dtab(){let d='<tr><th>月份</th><th>CPI 二手車</th><th>MoM</th><th>YoY</th><th>Manheim</th><th>MoM</th><th>YoY</th></tr>';
+for(const k of [...M].reverse())d+='<tr><td>'+k+'</td><td>'+D.cpi[k].toFixed(3)+'</td><td>'+fp(ch(D.cpi,k,1))+'</td><td>'+fp(ch(D.cpi,k,12))+'</td><td>'+D.mh[k].toFixed(1)+'</td><td>'+fp(ch(D.mh,k,1))+'</td><td>'+fp(ch(D.mh,k,12))+'</td></tr>';
+document.getElementById('dt').innerHTML=d;
+}
+function setStart(){S=ALL[+st.value];M=ALL.filter(k=>k>=S);document.getElementById('stv').textContent=S;document.getElementById('s0').textContent=S.replace('-','/');
+ const r0=R('level',0),r3=[0,1,2,3,4,5,6].map(l=>[l,R('m3',l)]).reduce((x,y)=>y[1]>x[1]?y:x);
+ document.getElementById('h1').textContent='Manheim 和 CPI 二手車，'+S.replace('-','/')+' 以來'+(r0<-0.3?'幾乎反向走':r0>0.5?'大致同向':'關聯不明顯');
+ document.getElementById('lede').textContent=S.replace('-','/')+' 至 '+L.replace('-','/')+'（'+M.length+' 個月）：同月水準相關 '+fr(r0)+'，月增率 '+fr(R('mom',0))+'，年增率 '+fr(R('yoy',0))+'。3 個月變動率在 Manheim 領先 '+r3[0]+' 個月時相關最高（'+fr(r3[1])+'）。';
+ document.getElementById('cn').textContent='樣本：CPI '+S+' 至 '+L+'，和 Manheim N 個月前的數值配對（年增率需要前一年資料，期間早於 2016 時樣本會較少）。目前選的列會加粗。';
+ figs();dtab();table();draw()}
+const st=document.getElementById('st');st.max=ALL.length-7;st.value=ALL.indexOf('2025-01');
+st.addEventListener('input',setStart);
+document.getElementById('yrs').innerHTML=ALL.map((k,i)=>k.endsWith('-01')&&(+k.slice(0,4))%2==1?'<span style="left:'+(i/st.max*100).toFixed(2)+'%">'+k.slice(0,4)+'</span>':'').join('');
+const sl=document.getElementById('lag');
+sl.addEventListener('input',()=>{lag=+sl.value;table();draw()});
+M=ALL.filter(k=>k>=S);setStart();
+const ro=new ResizeObserver(draw);ro.observe(document.getElementById('c1'));
+}
+</script></body></html>

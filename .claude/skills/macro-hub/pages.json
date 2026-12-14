@@ -61,6 +61,16 @@
       "desc": "CPI-U 分項兩位小數 MoM、3 個月年化、YoY；住房、超級核心、核心商品拆解與貢獻。"
     },
     {
+      "kind": "usedcars",
+      "group": "通膨",
+      "title": "CPI 二手車 vs Manheim",
+      "skill": "us-usedcars",
+      "url": "https://claude.ai/artifact/RL6W6FZXQprLZNEVFUvQ3h",
+      "data": "usedcars/data/usedcars.json",
+      "release": "Manheim 每月初（約 5 號）；CPI 每月中旬",
+      "desc": "CPI 二手車與卡車 vs Manheim 批發二手車價值指數，2015 年起；可調起點與 Manheim 領先月數，看兩者走勢與相關係數。"
+    },
+    {
       "kind": "retail",
       "group": "零售銷售",
       "title": "美國零售銷售分項",

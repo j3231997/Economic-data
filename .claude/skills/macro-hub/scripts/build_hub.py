@@ -225,8 +225,27 @@ def networth(d: dict) -> dict:
     }
 
 
+def usedcars(d: dict) -> dict:
+    C, H = d["cpi"], d["manheim"]
+    lc, lh = max(C), max(H)
+    yoy = lambda s, m: pct(s.get(m), s.get(ym_prev(m, 12)))
+    mom = lambda s, m: pct(s.get(m), s.get(ym_prev(m)))
+    gap = lambda m: yoy(H, m) - yoy(C, m) if yoy(H, m) is not None and yoy(C, m) is not None else None
+    return {
+        "latest": lh, "prelim": False, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "Manheim YoY", "v": yoy(H, lh), "unit": "%", "fmt": "f1",
+             "note": f"{lh.replace('-', '/')} 指數 {H[lh]:.1f}"},
+            {"k": "CPI 二手車 YoY", "v": yoy(C, lc), "unit": "%", "fmt": "f1",
+             "note": f"{lc.replace('-', '/')} MoM {mom(C, lc):+.2f}%"},
+        ],
+        "chart": {"label": "Manheim YoY − CPI 二手車 YoY（pp）", "type": "bar", "ref": 0,
+                  "points": [[m, gap(m)] for m in months_back(lc, 12)]},
+    }
+
+
 KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
-         "retail": retail, "durable": durable, "gdp": gdp, "networth": networth}
+         "retail": retail, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
 
 
 def read_live_cards(path: Path) -> dict:
