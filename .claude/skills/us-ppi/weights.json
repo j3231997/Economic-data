@@ -1,0 +1,12 @@
+{
+  "_note": "PPI final demand relative importance (% of Final demand), from the 'Relative importance' column of BLS PPI news release Table 1 (https://www.bls.gov/news.release/ppi.t01.htm). BLS updates it once a year (December values, published with the January PPI in February). build_dashboard.py carries it to the month before the latest one by relative price change: RI_m = RI_anchor x (I_m / I_anchor) / (FD_m / FD_anchor), NSA indexes. Detailed PCE-related commodity indexes have no final demand weight in the release.",
+  "as_of": "2025-12",
+  "release": "2026-11",
+  "weights": {
+    "FD4": 100.000,
+    "FD41": 29.028, "FD411": 5.452, "FD412": 5.061, "FD413": 18.515,
+    "FD42": 68.338, "FD423": 19.755, "FD422": 4.857, "FD4221": 1.194, "FD421": 43.725,
+    "FD43": 2.634,
+    "FD49116": 69.732, "FD49104": 89.487
+  }
+}

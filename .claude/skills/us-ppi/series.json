@@ -1,0 +1,27 @@
+{
+  "_note": "PPI Final Demand-Intermediate Demand (FD-ID) hierarchy, following BLS PPI news release Table 1, plus detailed commodity indexes that feed the PCE price index (health care, portfolio management, securities brokerage, airline passenger services). code = BLS PPI commodity code; the fetcher builds WPS<code> (seasonally adjusted, used for MoM) and WPU<code> (not seasonally adjusted, used for YoY). level 0 = Final demand; parent = code of the parent row. special = aggregate outside the tree (shown right below Final demand). pce = detailed commodity index (covers all demand, not only final demand, so it is not additive to its parent); no relative importance is published for it in the release.",
+  "rows": [
+    {"code": "FD4", "level": 0, "parent": null, "en": "Final demand", "zh": "PPI 最終需求"},
+    {"code": "FD49104", "level": 1, "parent": "FD4", "special": true, "en": "Final demand less foods and energy (Core)", "zh": "核心 PPI（除食品、能源）"},
+    {"code": "FD49116", "level": 1, "parent": "FD4", "special": true, "en": "Final demand less foods, energy, and trade services", "zh": "除食品、能源、貿易服務"},
+    {"code": "FD41", "level": 1, "parent": "FD4", "en": "Final demand goods", "zh": "商品"},
+    {"code": "FD411", "level": 2, "parent": "FD41", "en": "Foods", "zh": "食品"},
+    {"code": "FD412", "level": 2, "parent": "FD41", "en": "Energy", "zh": "能源"},
+    {"code": "FD413", "level": 2, "parent": "FD41", "en": "Goods less foods and energy", "zh": "核心商品"},
+    {"code": "FD42", "level": 1, "parent": "FD4", "en": "Final demand services", "zh": "服務"},
+    {"code": "FD423", "level": 2, "parent": "FD42", "en": "Trade services", "zh": "貿易服務（批發零售毛利）"},
+    {"code": "FD422", "level": 2, "parent": "FD42", "en": "Transportation and warehousing", "zh": "運輸與倉儲"},
+    {"code": "FD4221", "level": 3, "parent": "FD422", "en": "Transportation of passengers", "zh": "旅客運輸"},
+    {"code": "3022", "level": 4, "parent": "FD4221", "pce": true, "en": "Airline passenger services", "zh": "航空客運（機票）"},
+    {"code": "FD421", "level": 2, "parent": "FD42", "en": "Services less trade, transportation, and warehousing", "zh": "其他服務"},
+    {"code": "51", "level": 3, "parent": "FD421", "pce": true, "en": "Health care services", "zh": "醫療服務"},
+    {"code": "511101", "level": 4, "parent": "51", "pce": true, "en": "Physician care", "zh": "醫師服務"},
+    {"code": "511104", "level": 4, "parent": "51", "pce": true, "en": "Hospital outpatient care", "zh": "醫院門診"},
+    {"code": "512101", "level": 4, "parent": "51", "pce": true, "en": "Hospital inpatient care", "zh": "醫院住院"},
+    {"code": "512102", "level": 4, "parent": "51", "pce": true, "en": "Nursing home care", "zh": "護理之家"},
+    {"code": "511103", "level": 4, "parent": "51", "pce": true, "en": "Home health and hospice care", "zh": "居家照護與安寧"},
+    {"code": "4021", "level": 3, "parent": "FD421", "pce": true, "en": "Portfolio management", "zh": "投資組合管理"},
+    {"code": "4011", "level": 3, "parent": "FD421", "pce": true, "en": "Securities brokerage, dealing, investment advice", "zh": "證券經紀、自營與投資顧問"},
+    {"code": "FD43", "level": 1, "parent": "FD4", "en": "Final demand construction", "zh": "營建"}
+  ]
+}

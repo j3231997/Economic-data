@@ -105,6 +105,24 @@ def cpi(d: dict) -> dict:
     }
 
 
+def ppi(d: dict) -> dict:
+    rows = {r["code"]: r for r in d["rows"]}
+    head, core = rows["FD4"], rows["FD49104"]
+    latest = max(head["sa"])
+    mom = lambda r, m: pct(r["sa"].get(m), r["sa"].get(ym_prev(m)))
+    yoy = lambda r, m: pct(r["nsa"].get(m), r["nsa"].get(ym_prev(m, 12)))
+    yn = lambda r: f"YoY {yoy(r, latest):.1f}%" if yoy(r, latest) is not None else "YoY 無資料"
+    return {
+        "latest": latest, "prelim": True, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "PPI MoM", "v": mom(head, latest), "unit": "%", "fmt": "f2", "note": yn(head)},
+            {"k": "核心 MoM", "v": mom(core, latest), "unit": "%", "fmt": "f2", "note": yn(core) + "（除食品能源）"},
+        ],
+        "chart": {"label": "核心 PPI MoM %（虛線 0.20%）", "type": "bar", "ref": 0.2,
+                  "points": [[m, mom(core, m)] for m in months_back(latest, 12)]},
+    }
+
+
 def retail(d: dict) -> dict:
     rows = {r["id"]: r for r in d["rows"]}
 
@@ -244,7 +262,7 @@ def usedcars(d: dict) -> dict:
     }
 
 
-KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi,
+KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi,
          "retail": retail, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
 
 

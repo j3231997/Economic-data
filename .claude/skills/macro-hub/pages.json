@@ -61,6 +61,16 @@
       "desc": "CPI-U 分項兩位小數 MoM、3 個月年化、YoY；住房、超級核心、核心商品拆解與貢獻。"
     },
     {
+      "kind": "ppi",
+      "group": "通膨",
+      "title": "美國 PPI 分項",
+      "skill": "us-ppi",
+      "url": "https://claude.ai/artifact/7e3QB5na7K4jEdirgmMtnG",
+      "data": "ppi/data/ppi.json",
+      "release": "每月中旬（CPI 前後一兩天）",
+      "desc": "PPI 最終需求分項兩位小數 MoM、3 個月年化、YoY、權重與貢獻；核心 PPI、除食品能源貿易；估 PCE 用的醫療、投資組合管理、機票細項。"
+    },
+    {
       "kind": "usedcars",
       "group": "通膨",
       "title": "CPI 二手車 vs Manheim",
