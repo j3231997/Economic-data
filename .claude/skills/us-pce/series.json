@@ -1,0 +1,564 @@
+{
+ "_note": "PCE price index hierarchy (BEA NIPA Table 2.4.4U, monthly). code = price index series (Table 2.4.4U); nom = nominal expenditure series on the same line of Table 2.4.5U, used for weights (share of total PCE). level 0 = PCE; parent = code of the parent row. Food + Energy + Core = PCE; Core = core goods + housing + supercore, where supercore is derived = services excluding energy (IA000063, hidden) minus housing, weighted by previous-month nominal shares. special = aggregate outside the tree (shown below PCE). hidden = fetched as an input only.",
+ "rows": [
+  {
+   "code": "DPCERG",
+   "level": 0,
+   "parent": null,
+   "en": "Personal consumption expenditures (PCE)",
+   "zh": "PCE 物價指數",
+   "nom": "DPCERC"
+  },
+  {
+   "code": "DPCXRG",
+   "level": 1,
+   "parent": "DPCERG",
+   "special": true,
+   "en": "Market-based PCE excluding food and energy",
+   "zh": "市場基礎核心 PCE（不含設算價格）",
+   "nom": "DPCXRC"
+  },
+  {
+   "code": "DFXARG",
+   "level": 1,
+   "parent": "DPCERG",
+   "en": "Food and beverages purchased for off-premises consumption",
+   "zh": "食品（在家食品與飲料）",
+   "nom": "DFXARC"
+  },
+  {
+   "code": "DTFDRG",
+   "level": 2,
+   "parent": "DFXARG",
+   "en": "Food and nonalcoholic beverages",
+   "zh": "食品與非酒精飲料",
+   "nom": "DTFDRC"
+  },
+  {
+   "code": "DAOPRG",
+   "level": 2,
+   "parent": "DFXARG",
+   "en": "Alcoholic beverages (off-premises)",
+   "zh": "酒精飲料",
+   "nom": "DAOPRC"
+  },
+  {
+   "code": "DNRGRG",
+   "level": 1,
+   "parent": "DPCERG",
+   "en": "Energy goods and services",
+   "zh": "能源",
+   "nom": "DNRGRC"
+  },
+  {
+   "code": "DGOERG",
+   "level": 2,
+   "parent": "DNRGRG",
+   "en": "Gasoline and other energy goods",
+   "zh": "汽油與其他能源商品",
+   "nom": "DGOERC"
+  },
+  {
+   "code": "DGASRG",
+   "level": 3,
+   "parent": "DGOERG",
+   "en": "Gasoline and other motor fuel",
+   "zh": "汽油",
+   "nom": "DGASRC"
+  },
+  {
+   "code": "DFULRG",
+   "level": 3,
+   "parent": "DGOERG",
+   "en": "Fuel oil and other fuels",
+   "zh": "燃料油與其他燃料",
+   "nom": "DFULRC"
+  },
+  {
+   "code": "DELGRG",
+   "level": 2,
+   "parent": "DNRGRG",
+   "en": "Electricity and gas",
+   "zh": "電力與天然氣",
+   "nom": "DELGRC"
+  },
+  {
+   "code": "DELCRG",
+   "level": 3,
+   "parent": "DELGRG",
+   "en": "Electricity",
+   "zh": "電力",
+   "nom": "DELCRC"
+  },
+  {
+   "code": "DGHERG",
+   "level": 3,
+   "parent": "DELGRG",
+   "en": "Natural gas",
+   "zh": "天然氣",
+   "nom": "DGHERC"
+  },
+  {
+   "code": "DPCCRG",
+   "level": 1,
+   "parent": "DPCERG",
+   "en": "PCE excluding food and energy (Core)",
+   "zh": "核心 PCE",
+   "nom": "DPCCRC"
+  },
+  {
+   "code": "IA000062",
+   "level": 2,
+   "parent": "DPCCRG",
+   "en": "Goods excluding food and energy",
+   "zh": "核心商品",
+   "nom": "LA000062"
+  },
+  {
+   "code": "DMOTRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Motor vehicles and parts",
+   "zh": "汽車與零件",
+   "nom": "DMOTRC"
+  },
+  {
+   "code": "DNMVRG",
+   "level": 4,
+   "parent": "DMOTRG",
+   "en": "New motor vehicles",
+   "zh": "新車",
+   "nom": "DNMVRC"
+  },
+  {
+   "code": "DNPVRG",
+   "level": 4,
+   "parent": "DMOTRG",
+   "en": "Net purchases of used motor vehicles",
+   "zh": "二手車",
+   "nom": "DNPVRC"
+  },
+  {
+   "code": "DMVPRG",
+   "level": 4,
+   "parent": "DMOTRG",
+   "en": "Motor vehicle parts and accessories",
+   "zh": "汽車零件與配件",
+   "nom": "DMVPRC"
+  },
+  {
+   "code": "DFDHRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Furnishings and durable household equipment",
+   "zh": "家具與耐久家用設備",
+   "nom": "DFDHRC"
+  },
+  {
+   "code": "DREQRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Recreational goods and vehicles",
+   "zh": "休閒商品與車輛",
+   "nom": "DREQRC"
+  },
+  {
+   "code": "DVAPRG",
+   "level": 4,
+   "parent": "DREQRG",
+   "en": "Video, audio, photographic, and information processing equipment",
+   "zh": "影音、攝影與資訊設備",
+   "nom": "DVAPRC"
+  },
+  {
+   "code": "DODGRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Other durable goods",
+   "zh": "其他耐久財",
+   "nom": "DODGRC"
+  },
+  {
+   "code": "DCLORG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Clothing and footwear",
+   "zh": "服飾與鞋類",
+   "nom": "DCLORC"
+  },
+  {
+   "code": "DPHMRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Pharmaceutical and other medical products",
+   "zh": "藥品與醫療用品",
+   "nom": "DPHMRC"
+  },
+  {
+   "code": "DRXDRG",
+   "level": 4,
+   "parent": "DPHMRG",
+   "en": "Prescription drugs",
+   "zh": "處方藥",
+   "nom": "DRXDRC"
+  },
+  {
+   "code": "DREIRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Recreational items",
+   "zh": "休閒用品",
+   "nom": "DREIRC"
+  },
+  {
+   "code": "DHOURG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Household supplies",
+   "zh": "家用品",
+   "nom": "DHOURC"
+  },
+  {
+   "code": "DOPCRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Personal care products",
+   "zh": "個人護理用品",
+   "nom": "DOPCRC"
+  },
+  {
+   "code": "DTOBRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Tobacco",
+   "zh": "菸草",
+   "nom": "DTOBRC"
+  },
+  {
+   "code": "DNEWRG",
+   "level": 3,
+   "parent": "IA000062",
+   "en": "Magazines, newspapers, and stationery",
+   "zh": "報章雜誌與文具",
+   "nom": "DNEWRC"
+  },
+  {
+   "code": "DHSGRG",
+   "level": 2,
+   "parent": "DPCCRG",
+   "en": "Housing",
+   "zh": "住房",
+   "nom": "DHSGRC"
+  },
+  {
+   "code": "IA000063",
+   "level": 2,
+   "parent": "DPCCRG",
+   "en": "Services excluding energy",
+   "zh": "核心服務",
+   "hidden": true,
+   "nom": "LA000063"
+  },
+  {
+   "code": "DTENRG",
+   "level": 3,
+   "parent": "DHSGRG",
+   "en": "Rental of tenant-occupied nonfarm housing",
+   "zh": "房租",
+   "nom": "DTENRC"
+  },
+  {
+   "code": "DOWNRG",
+   "level": 3,
+   "parent": "DHSGRG",
+   "en": "Imputed rental of owner-occupied nonfarm housing",
+   "zh": "屋主設算租金 OER",
+   "nom": "DOWNRC"
+  },
+  {
+   "code": "SUPERCORE",
+   "level": 2,
+   "parent": "DPCCRG",
+   "en": "Services excluding energy and housing (Supercore)",
+   "zh": "超級核心服務（除能源、住房）",
+   "derived": {
+    "base": "IA000063",
+    "minus": [
+     "DHSGRG"
+    ]
+   }
+  },
+  {
+   "code": "DHLCRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Health care",
+   "zh": "醫療",
+   "nom": "DHLCRC"
+  },
+  {
+   "code": "DOUTRG",
+   "level": 4,
+   "parent": "DHLCRG",
+   "en": "Outpatient services",
+   "zh": "門診服務",
+   "nom": "DOUTRC"
+  },
+  {
+   "code": "DPHYRG",
+   "level": 5,
+   "parent": "DOUTRG",
+   "en": "Physician services",
+   "zh": "醫師服務",
+   "nom": "DPHYRC"
+  },
+  {
+   "code": "DDENRG",
+   "level": 5,
+   "parent": "DOUTRG",
+   "en": "Dental services",
+   "zh": "牙醫",
+   "nom": "DDENRC"
+  },
+  {
+   "code": "DPMSRG",
+   "level": 5,
+   "parent": "DOUTRG",
+   "en": "Paramedical services",
+   "zh": "輔助醫療服務",
+   "nom": "DPMSRC"
+  },
+  {
+   "code": "DHPNRG",
+   "level": 4,
+   "parent": "DHLCRG",
+   "en": "Hospital and nursing home services",
+   "zh": "醫院與護理之家",
+   "nom": "DHPNRC"
+  },
+  {
+   "code": "DHSPRG",
+   "level": 5,
+   "parent": "DHPNRG",
+   "en": "Hospitals",
+   "zh": "醫院",
+   "nom": "DHSPRC"
+  },
+  {
+   "code": "DNRSRG",
+   "level": 5,
+   "parent": "DHPNRG",
+   "en": "Nursing homes",
+   "zh": "護理之家",
+   "nom": "DNRSRC"
+  },
+  {
+   "code": "DTRSRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Transportation services",
+   "zh": "運輸服務",
+   "nom": "DTRSRC"
+  },
+  {
+   "code": "DMVSRG",
+   "level": 4,
+   "parent": "DTRSRG",
+   "en": "Motor vehicle services",
+   "zh": "汽車服務",
+   "nom": "DMVSRC"
+  },
+  {
+   "code": "DVMRRG",
+   "level": 5,
+   "parent": "DMVSRG",
+   "en": "Motor vehicle maintenance and repair",
+   "zh": "汽車維修",
+   "nom": "DVMRRC"
+  },
+  {
+   "code": "DPUBRG",
+   "level": 4,
+   "parent": "DTRSRG",
+   "en": "Public transportation",
+   "zh": "大眾運輸",
+   "nom": "DPUBRC"
+  },
+  {
+   "code": "DAITRG",
+   "level": 5,
+   "parent": "DPUBRG",
+   "en": "Air transportation",
+   "zh": "航空運輸（機票）",
+   "nom": "DAITRC"
+  },
+  {
+   "code": "DRCARG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Recreation services",
+   "zh": "休閒服務",
+   "nom": "DRCARC"
+  },
+  {
+   "code": "DFSARG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Food services and accommodations",
+   "zh": "餐飲與住宿",
+   "nom": "DFSARC"
+  },
+  {
+   "code": "DFSERG",
+   "level": 4,
+   "parent": "DFSARG",
+   "en": "Food services",
+   "zh": "外食",
+   "nom": "DFSERC"
+  },
+  {
+   "code": "DACCRG",
+   "level": 4,
+   "parent": "DFSARG",
+   "en": "Accommodations",
+   "zh": "住宿",
+   "nom": "DACCRC"
+  },
+  {
+   "code": "DIFSRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Financial services and insurance",
+   "zh": "金融服務與保險",
+   "nom": "DIFSRC"
+  },
+  {
+   "code": "DFNLRG",
+   "level": 4,
+   "parent": "DIFSRG",
+   "en": "Financial services",
+   "zh": "金融服務",
+   "nom": "DFNLRC"
+  },
+  {
+   "code": "DIMPRG",
+   "level": 5,
+   "parent": "DFNLRG",
+   "en": "Financial services furnished without payment",
+   "zh": "設算金融服務",
+   "nom": "DIMPRC"
+  },
+  {
+   "code": "DPMIRG",
+   "level": 5,
+   "parent": "DFNLRG",
+   "en": "Portfolio management and investment advice services",
+   "zh": "投資組合管理與投資顧問",
+   "nom": "DPMIRC"
+  },
+  {
+   "code": "DEQTRG",
+   "level": 5,
+   "parent": "DFNLRG",
+   "en": "Securities commissions",
+   "zh": "證券佣金",
+   "nom": "DEQTRC"
+  },
+  {
+   "code": "DINSRG",
+   "level": 4,
+   "parent": "DIFSRG",
+   "en": "Insurance",
+   "zh": "保險",
+   "nom": "DINSRC"
+  },
+  {
+   "code": "DHINRG",
+   "level": 5,
+   "parent": "DINSRG",
+   "en": "Net health insurance",
+   "zh": "健康保險",
+   "nom": "DHINRC"
+  },
+  {
+   "code": "DTINRG",
+   "level": 5,
+   "parent": "DINSRG",
+   "en": "Net motor vehicle and other transportation insurance",
+   "zh": "汽車與運輸保險",
+   "nom": "DTINRC"
+  },
+  {
+   "code": "DOTSRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Other services",
+   "zh": "其他服務",
+   "nom": "DOTSRC"
+  },
+  {
+   "code": "DCOMRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Communication",
+   "zh": "通訊",
+   "nom": "DCOMRC"
+  },
+  {
+   "code": "DTEDRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Education services",
+   "zh": "教育",
+   "nom": "DTEDRC"
+  },
+  {
+   "code": "DPRSRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Professional and other services",
+   "zh": "專業服務",
+   "nom": "DPRSRC"
+  },
+  {
+   "code": "DPERRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Personal care and clothing services",
+   "zh": "個人護理與衣物服務",
+   "nom": "DPERRC"
+  },
+  {
+   "code": "DSOCRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Social services and religious activities",
+   "zh": "社會服務與宗教",
+   "nom": "DSOCRC"
+  },
+  {
+   "code": "DHHMRG",
+   "level": 4,
+   "parent": "DOTSRG",
+   "en": "Household maintenance",
+   "zh": "家務維護",
+   "nom": "DHHMRC"
+  },
+  {
+   "code": "DWRSRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Water supply and sanitation",
+   "zh": "水費與垃圾清運",
+   "nom": "DWRSRC"
+  },
+  {
+   "code": "DNPIRG",
+   "level": 3,
+   "parent": "SUPERCORE",
+   "en": "Final consumption expenditures of NPISHs",
+   "zh": "非營利機構最終消費",
+   "nom": "DNPIRC"
+  }
+ ]
+}

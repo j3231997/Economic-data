@@ -71,6 +71,16 @@
       "desc": "PPI 最終需求分項兩位小數 MoM、3 個月年化、YoY、權重與貢獻；核心 PPI、除食品能源貿易；估 PCE 用的醫療、投資組合管理、機票細項。"
     },
     {
+      "kind": "pce",
+      "group": "通膨",
+      "title": "美國 PCE 物價分項",
+      "skill": "us-pce",
+      "url": "https://claude.ai/artifact/D4dwwfjW72f6hn31rXagGS",
+      "data": "pce/data/pce.json",
+      "release": "每月最後一週（Personal Income and Outlays）",
+      "desc": "PCE 物價分項兩位小數 MoM、3 個月年化、YoY、名目支出權重與貢獻；核心商品、住房、超級核心拆解；市場基礎核心 PCE。"
+    },
+    {
       "kind": "usedcars",
       "group": "通膨",
       "title": "CPI 二手車 vs Manheim",
