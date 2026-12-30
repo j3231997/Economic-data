@@ -314,7 +314,31 @@ def tsa(d: dict) -> dict:
     }
 
 
-KINDS = {"tsa": tsa, "claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi, "pce": pce,
+def i92(d: dict) -> dict:
+    total = lambda f: {m: sum(v.values()) for m, v in d[f].items()}
+    A, B = total("foreign_arr"), total("us_dep")
+    latest = d["latest"]
+    yoy = lambda s, m: pct(s.get(m), s.get(ym_prev(m, 12)))
+    vs19 = lambda s: pct(s[latest], s.get("2019" + latest[4:]))
+    n = int(latest[5:])
+    ytd = lambda s, y: sum(s[f"{y}-{m:02d}"] for m in range(1, n + 1))
+    y = int(latest[:4])
+    return {
+        "latest": latest, "prelim": False, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "外國人入境", "v": A[latest] / 1e4, "unit": "萬", "fmt": "f1",
+             "note": f"YoY {yoy(A, latest):+.1f}%，vs 2019 {vs19(A):+.1f}%"},
+            {"k": "美國人出國", "v": B[latest] / 1e4, "unit": "萬", "fmt": "f1",
+             "note": f"YoY {yoy(B, latest):+.1f}%，vs 2019 {vs19(B):+.1f}%"},
+            {"k": "入境今年至今 YoY", "v": pct(ytd(A, y), ytd(A, y - 1)), "unit": "%", "fmt": "f1",
+             "note": f"出國 {pct(ytd(B, y), ytd(B, y - 1)):+.1f}%"},
+        ],
+        "chart": {"label": "外國人搭機入境 YoY %", "type": "bar", "ref": 0,
+                  "points": [[m, yoy(A, m)] for m in months_back(latest, 12)]},
+    }
+
+
+KINDS = {"i92": i92, "tsa": tsa, "claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi, "pce": pce,
          "retail": retail, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
 
 

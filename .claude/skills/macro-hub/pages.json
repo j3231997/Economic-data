@@ -141,6 +141,16 @@
       "release": "週一至週五更新前一日（假日可能延後）",
       "desc": "2019 年起每日搭機通關人次，一年一條線：每 7 天一點與每月一點，年度可勾選，日均／合計切換。",
       "daily": true
+    },
+    {
+      "kind": "i92",
+      "group": "航空旅運",
+      "title": "美國國際航空旅客 I-92",
+      "skill": "us-i92",
+      "url": "https://claude.ai/artifact/9fCZyQEVEiqet7zJMkj3i9",
+      "data": "i92/data/i92.json",
+      "release": "每月上中旬更新上月（NTTO APIS／I-92）",
+      "desc": "美國人搭機出國、外國人搭機入境每月人次，2019 年起；分地區看對年增率的貢獻，以及各地區一年一條線的季節圖。"
     }
   ]
 }
