@@ -3,7 +3,7 @@
   "groups": [
     "勞動市場",
     "通膨",
-    "零售銷售",
+    "零售與消費支出",
     "耐久財",
     "GDP",
     "家戶財富",
@@ -93,7 +93,7 @@
     },
     {
       "kind": "retail",
-      "group": "零售銷售",
+      "group": "零售與消費支出",
       "title": "美國零售銷售分項",
       "skill": "us-retail",
       "url": "https://claude.ai/artifact/TNWhmTj3dygabtsYyo9Q7B",
@@ -103,7 +103,7 @@
     },
     {
       "kind": "pce_spending",
-      "group": "零售銷售",
+      "group": "零售與消費支出",
       "title": "美國 PCE 支出分項",
       "skill": "us-pce-spending",
       "url": "https://claude.ai/artifact/5UUr6WCDg7Y1CJwSoDVuok",
