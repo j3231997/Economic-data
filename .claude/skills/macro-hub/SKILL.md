@@ -20,6 +20,7 @@ description: 重建並發布「總經數據入口」網頁：依勞動市場 / �
    - 每張卡比較 repo 資料與線上卡片的 `fetched`，線上比較新就保留線上的數字並印出 `WARNING: kept live card`。看到這個警告代表 repo 的資料檔比網頁舊：照 CLAUDE.md 找出較新的資料（其他 `origin/claude/*` 分支）合併進 main。
    - 沒有傳 `--current` 時只用 repo 資料，會把線上較新的卡片蓋回舊值（2026-12-03 的 bug）。
 4. 用 Artifact 工具發布 `hub/macro_hub.html`，傳上面的 `url` 更新同一個網址；被拒說有較新版本時，從步驟 2 重做。
+   - **沒有 Artifact 工具、只有 claude-artifacts 工具時**：步驟 2 改用 `read_artifact` 讀入口頁並記下 `version`，再跑 `python3 .claude/skills/macro-hub/scripts/live_from_transcript.py <暫存>/live.html` 存成檔案；步驟 3 加 `--publish-out <暫存>/hub_index.html`；步驟 4 用 `publish_files` 把該檔以 `as: index.html` 發布到 slug `42fa0bd1-9b85-40a6-8e76-3c9df5d3b103`，`base_version` 用剛才的 `version`。
 5. 把 `hub/macro_hub.html` 跟資料一起 commit，直接推到 main（見 CLAUDE.md）。
 
 ## 寬版卡片

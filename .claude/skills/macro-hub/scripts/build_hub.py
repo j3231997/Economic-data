@@ -19,6 +19,9 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 ROOT = SKILL_DIR.parent.parent.parent
 
 
+WRAP = '''<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n'''
+
+
 def ym_prev(ym: str, n: int = 1) -> str:
     y, m = map(int, ym.split("-"))
     m -= n
@@ -330,6 +333,8 @@ def main() -> None:
     ap.add_argument("--out", default="hub/macro_hub.html")
     ap.add_argument("--current", help="the live hub page (index.html downloaded with the Artifact tool); "
                     "a card whose live data is newer than the repo's keeps its live figures")
+    ap.add_argument("--publish-out", help="also write a complete HTML document here, for publish_files "
+                    "(the Artifact tool adds this wrapper itself; publish_files does not)")
     args = ap.parse_args()
 
     live = read_live_cards(Path(args.current)) if args.current else {}
@@ -371,6 +376,9 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"Wrote {out}")
+    if args.publish_out:
+        Path(args.publish_out).write_text(WRAP + html + "\n</body></html>\n", encoding="utf-8")
+        print(f"Wrote {args.publish_out} (complete document for publish_files)")
     for c in cards:
         print(f"  {c['title']:<16} {c.get('latest', 'n/a')}")
 
