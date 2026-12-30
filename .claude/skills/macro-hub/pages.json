@@ -6,7 +6,8 @@
     "零售銷售",
     "耐久財",
     "GDP",
-    "家戶財富"
+    "家戶財富",
+    "航空旅運"
   ],
   "pages": [
     {
@@ -129,6 +130,17 @@
       "data": "networth/data/networth.json",
       "release": "Z.1 每季結束後約 10 週；DFA 約再晚 2–3 週",
       "desc": "Fed Z.1 B.101.h 與 DFA：全體／Bottom 50%／Next 40% 的資產、負債、淨值、存款細項，年度或近 9 季，總額或每戶平均。"
+    },
+    {
+      "kind": "tsa",
+      "group": "航空旅運",
+      "title": "美國 TSA 搭機通關人次",
+      "skill": "us-tsa",
+      "url": "https://claude.ai/artifact/GT3EwqDurJj3txizAroQfS",
+      "data": "tsa/data/tsa.json",
+      "release": "週一至週五更新前一日（假日可能延後）",
+      "desc": "2019 年起每日搭機通關人次，一年一條線：每 7 天一點與每月一點，年度可勾選，日均／合計切換。",
+      "daily": true
     }
   ]
 }

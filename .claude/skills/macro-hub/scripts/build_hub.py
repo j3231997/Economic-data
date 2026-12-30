@@ -11,6 +11,7 @@ it also opens fine as a local file in a browser.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -279,7 +280,38 @@ def usedcars(d: dict) -> dict:
     }
 
 
-KINDS = {"claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi, "pce": pce,
+def tsa(d: dict) -> dict:
+    D, latest = d["daily"], d["latest"]
+    y, m = latest[:4], latest[:7]
+    mean = lambda ks: (lambda a: sum(a) / len(a) if a else None)([D[k] for k in ks if k in D])
+    prior = lambda ks, yr: [yr + k[4:] for k in ks]
+
+    def month_yoy(ym: str):  # a month in progress is compared with the same dates a year earlier
+        ks = [k for k in D if k[:7] == ym]
+        base = [k for k in D if k[:7] == ym_prev(ym, 12)] if ym != m else prior(ks, str(int(y) - 1))
+        return pct(mean(ks), mean(base))
+
+    ytd = [k for k in D if k[:4] == y]
+    mtd = [k for k in ytd if k[:7] == m]
+    end = dt.date.fromisoformat(latest)
+    week = lambda off: mean([(end - dt.timedelta(off + i)).isoformat() for i in range(7)])
+    a = mean(ytd)
+    return {
+        "latest": latest, "prelim": False, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "近 7 天日均", "v": week(0) / 1e4, "unit": "萬", "fmt": "f1",
+             "note": f"YoY {pct(week(0), week(364)):+.1f}%（同星期）"},
+            {"k": f"{int(m[5:])} 月日均", "v": mean(mtd) / 1e4, "unit": "萬", "fmt": "f1",
+             "note": f"YoY {month_yoy(m):+.1f}%（同日期）"},
+            {"k": f"{y} 年至今日均", "v": a / 1e4, "unit": "萬", "fmt": "f1",
+             "note": f"YoY {pct(a, mean(prior(ytd, str(int(y) - 1)))):+.1f}%"},
+        ],
+        "chart": {"label": "每月日均人次 YoY %", "type": "bar", "ref": 0,
+                  "points": [[x, month_yoy(x)] for x in months_back(m, 12)]},
+    }
+
+
+KINDS = {"tsa": tsa, "claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi, "pce": pce,
          "retail": retail, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
 
 
@@ -312,6 +344,8 @@ def main() -> None:
         card = {k: p[k] for k in ("group", "title", "url", "release", "desc", "skill")}
         if p.get("wide"):
             card["wide"] = True
+        if p.get("daily"):  # latest is a single day, not a week
+            card["daily"] = True
         if path.exists():
             card.update(KINDS[p["kind"]](json.loads(path.read_text(encoding="utf-8"))))
         else:

@@ -1,6 +1,6 @@
 ---
 name: macro-hub
-description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP / 家戶財富分組列出各總經儀表板（NFP、時薪、JOLTS、初領失業金、CPI、PPI、PCE、CPI 二手車 vs Manheim、零售、耐久財、GDP、家戶淨值）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-claims / us-cpi / us-ppi / us-pce / us-retail / us-durable-goods / us-gdp / us-networth / us-usedcars update, or when a new macro dashboard is added.
+description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP / 家戶財富 / 航空旅運分組列出各總經儀表板（NFP、時薪、JOLTS、初領失業金、CPI、PPI、PCE、CPI 二手車 vs Manheim、零售、耐久財、GDP、家戶淨值、TSA 搭機通關人次）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-claims / us-cpi / us-ppi / us-pce / us-retail / us-durable-goods / us-gdp / us-networth / us-usedcars / us-tsa update, or when a new macro dashboard is added.
 ---
 
 # 總經數據入口
@@ -25,6 +25,8 @@ description: 重建並發布「總經數據入口」網頁：依勞動市場 / �
 ## 寬版卡片
 
 `pages.json` 加 `"wide": true` 的卡片佔滿整列；extractor 回傳 `chart.type = "lines"`（`x` 週序列、`series` 多條線，`style` 為 `bold`／`thin`）會畫成有 y 軸、年份刻度、滑過讀數的大折線圖。初領失業金（us-claims）用這種卡片，沒有獨立網頁，`url` 指向 FRED。
+
+逐日資料的卡片加 `"daily": true`（目前是 us-tsa），「最新」標籤才會只寫日期、不加「當週」。
 
 ## 新增一個總經儀表板
 

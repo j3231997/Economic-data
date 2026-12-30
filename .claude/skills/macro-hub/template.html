@@ -77,8 +77,8 @@ section h2 { font-size: 13px; letter-spacing: .08em; color: var(--muted); margin
   </header>
   <div id="groups"></div>
   <div class="howto">
-    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新初領失業金</code>、<code>更新 CPI</code>、<code>更新零售銷售</code>、<code>更新耐久財</code>、<code>更新 GDP</code>，各網頁和這個入口頁的網址都不會變。</div>
-    <div>數字為季調後資料；P 代表最新一期含初值（初領失業金最新一週為預估值，下週修正），之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
+    <div>更新：跟 Claude 說 <code>更新 NFP</code>、<code>更新時薪</code>、<code>更新 JOLTS</code>、<code>更新初領失業金</code>、<code>更新 CPI</code>、<code>更新零售銷售</code>、<code>更新耐久財</code>、<code>更新 GDP</code>、<code>更新 TSA</code>，各網頁和這個入口頁的網址都不會變。</div>
+    <div>數字為季調後資料（TSA 未季調）；P 代表最新一期含初值（初領失業金最新一週為預估值，下週修正），之後會修正。卡片上的數字是 Claude 上次更新時抓的值。</div>
   </div>
 </div>
 <script>
@@ -185,7 +185,7 @@ function wireLineCharts() {
   });
 }
 function card(c) {
-  const month = c.latest ? `${c.latest.replaceAll("-", "/")}${c.latest.length > 7 ? " 當週" : ""}${c.prelim ? " P" : ""}` : "尚無資料";
+  const month = c.latest ? `${c.latest.replaceAll("-", "/")}${c.latest.length > 7 && !c.daily ? " 當週" : ""}${c.prelim ? " P" : ""}` : "尚無資料";
   const ch = !c.chart ? "" : c.chart.type === "lines" ? lineChart(c.chart, LINE_CHARTS.push(c.chart) - 1) : chart(c.chart);
   return `<a class="card${c.wide ? " wide" : ""}" href="${c.url}" target="_blank" rel="noopener">
     <div class="top"><h3>${c.title}</h3><span class="pill">最新 ${month}</span></div>
@@ -202,7 +202,7 @@ function init() {
   wireLineCharts();
   const latestFetch = HUB.cards.map(c => c.fetched).filter(Boolean).sort().pop();
   document.getElementById("sub").textContent =
-    `美國勞動市場、通膨、零售、耐久財與 GDP 的互動網頁，資料來源 BLS、DOL、Census、BEA。最近一次更新 ${latestFetch || "—"}。`;
+    `美國勞動市場、通膨、零售、耐久財、GDP 與航空旅運的互動網頁，資料來源 BLS、DOL、Census、BEA、Fed、TSA。最近一次更新 ${latestFetch || "—"}。`;
 }
 init();
 </script>
