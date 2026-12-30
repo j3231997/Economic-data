@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>美國 TSA 搭機通關人次</title>
-<meta name="claude:search" content="US TSA airport checkpoint passenger volumes since 2019, one line per year. Year checkboxes at the top show or hide lines in two seasonal charts: one point per seven days and one point per month. Switch between daily average and total, hover for values and year-over-year change, and read the monthly and weekly tables. Air travel demand tracker, TSA throughput.">
+<meta name="claude:search" content="US TSA airport checkpoint passenger volumes since 2019, one line per year. Year checkboxes at the top show or hide lines in two seasonal charts: one point per seven days (aligned by weekday or by calendar date) and one point per month. Switch between daily average and total, hover for values and year-over-year change, and read the monthly and weekly tables. Air travel demand tracker, TSA throughput.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#101418,#efefef);--mut:light-dark(#5a6068,#a2a6ab);--line:light-dark(#e6e7e9,#33363a);--key:#ffd84a;--soft:light-dark(#f4f4f2,#232527);
@@ -30,6 +30,7 @@ button:hover{background:var(--soft)}button[aria-pressed=true]{background:var(--i
 .sp{flex:1}.grp{display:flex;gap:6px}
 section{padding:24px 0 8px}
 h2{font-size:21px;margin:0 0 4px;line-height:1.3}
+.hd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-bottom:4px}
 .note{color:var(--mut);font-size:14px;margin:0 0 8px;max-width:80ch}
 svg{width:100%;height:420px;display:block;touch-action:pan-y}
 svg text{fill:var(--mut);font-size:12.5px}svg text.e{fill:var(--ink);font-weight:600}
@@ -50,12 +51,12 @@ footer{margin-top:24px;padding:18px 0 36px;color:var(--mut);font-size:14px;borde
 <div class="grp"><button id="all">全選</button><button id="none">全不選</button></div><span class="sp"></span>
 <div class="grp" role="group" aria-label="計算方式"><button id="mavg">日均</button><button id="msum">合計</button></div></div></div>
 <main class="w">
-<section><h2>每 7 天一個點</h2><p class="note">從 1/1 起每 7 天一段，各年用相同日期對齊，全年 52 點。<span class="mode"></span></p><svg id="cw" role="img" aria-label="各年度每 7 天搭機通關人次折線圖"></svg></section>
-<section><h2>每月一個點</h2><p class="note">每個月所有日期合成一點。<span class="mode"></span></p><svg id="cm" role="img" aria-label="各年度每月搭機通關人次折線圖"></svg></section>
+<section><div class="hd"><h2>每 7 天一個點</h2><div class="grp" role="group" aria-label="7 天分段方式"><button id="awk">星期對齊</button><button id="adt">日期對齊</button></div></div><p class="note" id="wn"></p><svg id="cw" role="img" aria-label="各年度每 7 天搭機通關人次折線圖"></svg></section>
+<section><h2>每月一個點</h2><p class="note" id="mn"></p><svg id="cm" role="img" aria-label="各年度每月搭機通關人次折線圖"></svg></section>
 <section><h2>每月數據</h2><p class="note" id="tn"></p><div class="scroll"><table id="tm"></table></div></section>
 <section><details><summary>每 7 天數據</summary><div class="scroll"><table id="tw"></table></div></details></section>
 </main>
-<footer><div class="w">資料來源：<a href="https://www.tsa.gov/travel/passenger-volumes">TSA Checkpoint Travel Numbers</a>，週一至週五更新，假日可能延後。人次是通過機場安檢口的旅客數，未季調。2/29 併入 2/26–3/4 那段，12/24–12/31 共 8 天為最後一段。感恩節、復活節每年日期不同，相鄰幾段的年增率會受影響。資料抓取時間：<span id="fa"></span>。</div></footer>
+<footer><div class="w">資料來源：<a href="https://www.tsa.gov/travel/passenger-volumes">TSA Checkpoint Travel Numbers</a>，週一至週五更新，假日可能延後。人次是通過機場安檢口的旅客數，未季調。星期對齊用 ISO 週次（週一至週日），年初、年底的週可能跨年，2020 與 2026 年有第 53 週，沒有去年同週可比。日期對齊時 2/29 併入 2/26–3/4，最後一段 12/24–12/31 有 8 天。感恩節、復活節在各年可能落在不同段，相鄰幾段的年增率會受影響。資料抓取時間：<span id="fa"></span>。</div></footer>
 <div class="tip" id="tip"></div>
 <script>
 {
@@ -67,6 +68,13 @@ const ML=[31,28,31,30,31,30,31,31,30,31,30,31],CUM=ML.map((_,i)=>ML.slice(0,i).r
 const doy=k=>{const[m,d]=k.split('-').map(Number);return k=='02-29'?58:CUM[m-1]+d-1};
 const md=i=>{let m=11;while(CUM[m]>i)m--;return(m+1)+'/'+(i-CUM[m]+1)};
 const leap=y=>y%4==0&&(y%100!=0||y%400==0);
+// Weekday alignment: ISO weeks (Mon-Sun), week N against week N. Only complete weeks are kept, since a partial week is skewed by which weekdays it has.
+const iso=(y,k)=>{const d=new Date(y+'-'+k+'T00:00Z');d.setUTCDate(d.getUTCDate()+3-(d.getUTCDay()+6)%7);const Y=d.getUTCFullYear();return[Y,Math.floor((d-Date.UTC(Y,0,1))/6048e5)]};
+const sd=k=>+k.slice(0,2)+'/'+ +k.slice(3);
+const WK={n:53,label:i=>'第 '+(i+1)+' 週',v:{}};
+{const b={};for(const y of YS){WK.v[y]=Array(53).fill(null);b[y]=Array.from({length:53},()=>[])}
+ for(const y of YS)for(const k of Object.keys(D.years[y]).sort()){const[Y,i]=iso(y,k);if(b[Y])b[Y][i].push([k,D.years[y][k]])}
+ for(const y of YS)b[y].forEach((a,i)=>{if(a.length!=7)return;const s=a.reduce((t,x)=>t+x[1],0),p=WK.v[y-1]?.[i];WK.v[y][i]={s,n:7,a:s/7,part:false,yoy:p?(s/p.s-1)*100:null,r:sd(a[0][0])+'–'+sd(a[6][0])}})}
 const KIND={w:{n:52,of:k=>Math.min(51,Math.floor(doy(k)/7)),label:i=>md(i*7)+'–'+(i==51?'12/31':md(i*7+6)),full:(y,i)=>i==51||(i==8&&leap(y))?8:7},
  m:{n:12,of:k=>+k.slice(0,2)-1,label:i=>(i+1)+' 月',full:(y,i)=>ML[i]+(i==1&&leap(y)?1:0)}};
 const sum=a=>a.reduce((x,y)=>x+y,0);
@@ -75,9 +83,9 @@ for(const K of Object.values(KIND)){K.v={};for(const y of YS){const b=Array.from
   // A period still in progress is compared with the same dates a year earlier.
   let yoy=null;if(p){const q=part?ks.filter(k=>p[k]!=null).map(k=>p[k]):Object.keys(p).filter(k=>K.of(k)==i).map(k=>p[k]);if(q.length)yoy=(s/ks.length)/(sum(q)/q.length)*100-100}
   return{s,n:ks.length,a:s/ks.length,part,yoy}})}}
-let hid=new Set(),mode='avg';
-try{const s=JSON.parse(localStorage.getItem('tsa-view')||'{}');hid=new Set((s.hid||[]).filter(y=>YS.includes(y)));if(s.mode=='sum')mode='sum'}catch(e){}
-const save=()=>{try{localStorage.setItem('tsa-view',JSON.stringify({hid:[...hid],mode}))}catch(e){}};
+let hid=new Set(['2020','2021','2022','2023','2024'].filter(y=>YS.includes(y))),mode='avg',al='wk';
+try{const s=JSON.parse(localStorage.getItem('tsa-view2')||'{}');if(s.hid)hid=new Set(s.hid.filter(y=>YS.includes(y)));if(s.mode=='sum')mode='sum';if(s.al=='dt')al='dt'}catch(e){}
+const save=()=>{try{localStorage.setItem('tsa-view2',JSON.stringify({hid:[...hid],mode,al}))}catch(e){}};
 const val=c=>!c?null:mode=='avg'?c.a:c.part?null:c.s;
 const wan=(v,d=1)=>(v/1e4).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fv=v=>v==null?'–':wan(v,mode=='avg'?1:0);
@@ -89,10 +97,10 @@ function chart(svg,K){
  if(!vs.length){svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">請在上方勾選至少一個年度</text>';svg.onpointermove=svg.onpointerdown=svg.onpointerleave=null;return}
  let lo=Math.min(...vs),hi=Math.max(...vs);if(lo<hi*.4)lo=0;const sp=hi-lo||hi,b=10**Math.floor(Math.log10(sp/5)),st=[1,2,5,10].map(m=>m*b).find(s=>sp/s<=6);
  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
- const X=i=>P.l+(W-P.l-P.r)*(K.n==12?i/11:i/51),Y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo);
+ const X=i=>P.l+(W-P.l-P.r)*i/(K.n-1),Y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo);
  let g='<text x="0" y="12">'+(mode=='avg'?'萬人次／日':'萬人次')+'</text>';
  for(let v=lo;v<=hi+st/2;v+=st)g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(P.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Math.round(v/1e4).toLocaleString()+'</text>';
- for(let m=0;m<12;m++)if(W>560||m%2==0)g+='<text x="'+(K.n==12?X(m):P.l+(W-P.l-P.r)*CUM[m]/357)+'" y="'+(H-8)+'" text-anchor="middle">'+(m+1)+'月</text>';
+ for(let m=0;m<12;m++)if(W>560||m%2==0)g+='<text x="'+X(K.n==12?m:CUM[m]/7)+'" y="'+(H-8)+'" text-anchor="middle">'+(m+1)+'月</text>';
  const ends=[];
  for(const y of ys){const a=K.v[y].map(val),w=y==LY?3:1.75,on=[];let d='';
   a.forEach((v,i)=>{if(v==null)return;d+=(on.length&&on.at(-1)==i-1?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);on.push(i)});if(!on.length)continue;
@@ -107,21 +115,26 @@ function chart(svg,K){
  const cur=svg.querySelector('.cur');
  svg.onpointermove=svg.onpointerdown=e=>{const i=Math.max(0,Math.min(K.n-1,Math.round((e.clientX-svg.getBoundingClientRect().left-P.l)/(W-P.l-P.r)*(K.n-1))));
   cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
-  const t=$('tip');t.innerHTML='<b>'+K.label(i)+'</b><table><tr><td></td><td>'+(mode=='avg'?'萬／日':'萬')+'</td><td>YoY</td></tr>'+ys.filter(y=>val(K.v[y][i])!=null).reverse().map(y=>{const c=K.v[y][i];return'<tr><td><i style="border-color:'+col(y)+'"></i>'+y+(c.part?'（'+c.n+' 天）':'')+'</td><td>'+fv(val(c))+'</td><td>'+fp(c.yoy)+'</td></tr>'}).join('')+'</table>';
+  const t=$('tip');t.innerHTML='<b>'+K.label(i)+'</b><table><tr><td></td>'+(K==WK?'<td>日期</td>':'')+'<td>'+(mode=='avg'?'萬／日':'萬')+'</td><td>YoY</td></tr>'+ys.filter(y=>val(K.v[y][i])!=null).reverse().map(y=>{const c=K.v[y][i];return'<tr><td><i style="border-color:'+col(y)+'"></i>'+y+(c.part?'（'+c.n+' 天）':'')+'</td>'+(c.r?'<td>'+c.r+'</td>':'')+'<td>'+fv(val(c))+'</td><td>'+fp(c.yoy)+'</td></tr>'}).join('')+'</table>';
   t.style.display='block';const x=e.clientX+16;t.style.left=Math.max(6,x+t.offsetWidth>innerWidth-6?e.clientX-t.offsetWidth-16:x)+'px';t.style.top=Math.max(6,Math.min(e.clientY+12,innerHeight-t.offsetHeight-6))+'px'};
  svg.onpointerleave=()=>{cur.setAttribute('visibility','hidden');$('tip').style.display='none'};
 }
-function table(el,K){const ys=shown().reverse();el.innerHTML='<tr><th>期間</th>'+ys.map(y=>'<th>'+y+'</th>').join('')+'</tr>'+Array.from({length:K.n},(_,i)=>'<tr><td>'+K.label(i)+'</td>'+ys.map(y=>{const c=K.v[y][i],v=val(c);return'<td>'+fv(v)+(v!=null&&c.part?'*':'')+'<small>'+(v==null?'&nbsp;':fp(c.yoy))+'</small></td>'}).join('')+'</tr>').join('')}
-const charts=()=>{chart($('cw'),KIND.w);chart($('cm'),KIND.m)};
+function table(el,K){const ys=shown().reverse();el.innerHTML='<tr><th>期間</th>'+ys.map(y=>'<th>'+y+'</th>').join('')+'</tr>'+Array.from({length:K.n},(_,i)=>'<tr><td>'+K.label(i)+'</td>'+ys.map(y=>{const c=K.v[y][i],v=val(c);return'<td>'+fv(v)+(v!=null&&c.part?'*':'')+'<small>'+(v==null?'&nbsp;':(c.r?c.r+'　':'')+fp(c.yoy))+'</small></td>'}).join('')+'</tr>').join('')}
+const W7=()=>al=='wk'?WK:KIND.w;
+const charts=()=>{chart($('cw'),W7());chart($('cm'),KIND.m)};
 function draw(){
  for(const y of YS)$('y'+y).checked=!hid.has(y);
  $('mavg').setAttribute('aria-pressed',mode=='avg');$('msum').setAttribute('aria-pressed',mode=='sum');
- for(const e of document.querySelectorAll('.mode'))e.textContent=mode=='avg'?'數值為期間內每日平均；空心點代表期間還沒結束。':'數值為期間合計；還沒結束的期間不畫。';
+ $('awk').setAttribute('aria-pressed',al=='wk');$('adt').setAttribute('aria-pressed',al=='dt');
+ const mt=mode=='avg'?'數值為期間內每日平均；空心點代表期間還沒結束。':'數值為期間合計；還沒結束的期間不畫。';
+ $('mn').textContent='每個月所有日期合成一點。'+mt;
+ $('wn').textContent=al=='wk'?'每點是週一到週日，各年第 N 週對第 N 週，長週末假期較能對齊。數值為整週'+(mode=='avg'?'每日平均':'合計')+'；還沒滿 7 天的週不畫。':'從 1/1 起每 7 天一段，各年用相同日期對齊，全年 52 點。'+mt;
  $('tn').textContent=(mode=='avg'?'每日平均，萬人次；* 期間還沒結束，年增率與去年相同日期比較。':'期間合計，萬人次；還沒結束的期間不列。')+'下方小字為年增率，一律用每日平均計算。';
- charts();table($('tm'),KIND.m);table($('tw'),KIND.w)}
+ charts();table($('tm'),KIND.m);table($('tw'),W7())}
 $('yrs').innerHTML=YS.map(y=>'<label style="--c:'+col(y)+'"><input type="checkbox" id="y'+y+'"><i class="'+(dash(y)?'d':'')+'"></i>'+y+'</label>').join('');
 $('yrs').addEventListener('change',e=>{const y=e.target.id.slice(1);e.target.checked?hid.delete(y):hid.add(y);save();draw()});
 $('all').onclick=()=>{hid.clear();save();draw()};$('none').onclick=()=>{hid=new Set(YS);save();draw()};
+$('awk').onclick=()=>{al='wk';save();draw()};$('adt').onclick=()=>{al='dt';save();draw()};
 $('mavg').onclick=()=>{mode='avg';save();draw()};$('msum').onclick=()=>{mode='sum';save();draw()};
 // Headline figures: year to date is compared over the same calendar dates.
 {const T=D.years[LY],ks=Object.keys(T),mean=(o,k)=>{const a=k.map(x=>o?.[x]).filter(v=>v!=null);return a.length?sum(a)/a.length:null};
