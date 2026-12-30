@@ -1,6 +1,6 @@
 ---
 name: us-i92
-description: 收集美國 NTTO APIS／I-92 每月國際航空旅客：美國人搭機出國（分歐洲、墨西哥、加勒比海、中南美洲、亞洲、其他）與外國人搭機入境美國（分歐洲、加拿大、亞洲、其他），2019 年起，產出互動網頁：出國 vs 入境總數折線圖、各地區對年增率貢獻的堆疊長條圖、各地區一年一條線的小圖、數據表。Use when the user asks to update, collect, or analyze I-92 / APIS data, US outbound travel, inbound international visitors by air, NTTO air passenger data, 美國人出國人次, 外國人入境美國人次, 國際航空旅客.
+description: 收集美國 NTTO APIS／I-92 每月國際航空旅客：美國人搭機出國（分歐洲、墨西哥、加勒比海、中南美洲、亞洲、其他）與外國人搭機入境美國（分歐洲、加拿大、亞洲、其他），2019 年起，產出互動網頁：出國、入境各一部分，各有總人次一年一條線折線圖、各地區對年增率貢獻的堆疊長條圖、各地區一年一條線的小圖、數據表。Use when the user asks to update, collect, or analyze I-92 / APIS data, US outbound travel, inbound international visitors by air, NTTO air passenger data, 美國人出國人次, 外國人入境美國人次, 國際航空旅客.
 ---
 
 # 美國國際航空旅客 I-92
@@ -34,6 +34,7 @@ description: 收集美國 NTTO APIS／I-92 每月國際航空旅客：美國人�
 
 ## 網頁設計
 
+- 分兩部分：先美國人出國、再外國人入境，各自依序是總人次（一年一條線）、貢獻圖、各地區小圖、數據表；最上方的年度勾選同時控制所有一年一條線的圖。
 - 分地區用兩種圖：貢獻堆疊長條（近 24 個月，加總等於總數年增率）回答「誰在拉動」；一年一條線的小圖回答「各地區和往年比如何」。不用單一堆疊圖，因為季節性太強、上層地區的變化看不出來。
 - 各小圖縱軸刻度不同；年度顏色與 `us-tsa` 相同，預設勾 2019 和 2025 年起。
 - 未季調；復活節落在 3 月或 4 月會讓這兩個月的年增率失真，要合併看。
