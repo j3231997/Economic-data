@@ -5,6 +5,8 @@ description: 收集美國 PCE 物價指數分項（BEA NIPA Table 2.4.4U 價格�
 
 # 美國 PCE 物價指數分項兩位小數 MoM
 
+同一份 BEA 檔案、同一天公布的還有 PCE 支出（名目／實質金額），在 `us-pce-spending` skill；更新這個時也一起更新那個。
+
 網址：https://claude.ai/artifact/D4dwwfjW72f6hn31rXagGS （發布時更新這個網址，不要建立新的）
 
 資料來源（不需要 API 金鑰）：BEA NIPA 月資料平面檔 `https://apps.bea.gov/national/Release/TXT/NipaDataM.txt`（約 37 MB，格式「代碼, 期間, 值」）。HTTP `Last-Modified` 記成 BEA 檔案日期。

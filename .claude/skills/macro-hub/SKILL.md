@@ -1,6 +1,6 @@
 ---
 name: macro-hub
-description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP / 家戶財富 / 航空旅運分組列出各總經儀表板（NFP、時薪、JOLTS、初領失業金、CPI、PPI、PCE、CPI 二手車 vs Manheim、零售、耐久財、GDP、家戶淨值、TSA 搭機通關人次、I-92 國際航空旅客）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-claims / us-cpi / us-ppi / us-pce / us-retail / us-durable-goods / us-gdp / us-networth / us-usedcars / us-tsa / us-i92 update, or when a new macro dashboard is added.
+description: 重建並發布「總經數據入口」網頁：依勞動市場 / 通膨 / 零售銷售 / 耐久財 / GDP / 家戶財富 / 航空旅運分組列出各總經儀表板（NFP、時薪、JOLTS、初領失業金、CPI、PPI、PCE、CPI 二手車 vs Manheim、零售、PCE 支出、耐久財、GDP、家戶淨值、TSA 搭機通關人次、I-92 國際航空旅客）的連結、最新月份、重點數字與近 12 個月小圖。Use when the user asks to update or open the macro hub (總經入口、總經數據入口), after any us-nfp / us-wages / us-jolts / us-claims / us-cpi / us-ppi / us-pce / us-retail / us-pce-spending / us-durable-goods / us-gdp / us-networth / us-usedcars / us-tsa / us-i92 update, or when a new macro dashboard is added.
 ---
 
 # 總經數據入口

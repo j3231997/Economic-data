@@ -173,6 +173,26 @@ def retail(d: dict) -> dict:
     }
 
 
+def pce_spending(d: dict) -> dict:
+    rows = {r["id"]: r["levels"] for r in d["rows"]}
+    N, R = rows["DPCERC"]["nom"], rows["DPCERC"]["real"]
+    G, S = rows["DGDSRC"]["real"], rows["DSERRC"]["real"]
+    latest = d["latest"]
+    mom = lambda L, m: pct(L.get(m), L.get(ym_prev(m)))
+    yoy = lambda L: pct(L.get(latest), L.get(ym_prev(latest, 12)))
+    return {
+        "latest": latest, "prelim": False, "fetched": d["fetched_at"],
+        "figures": [
+            {"k": "實質 PCE MoM", "v": mom(R, latest), "unit": "%", "fmt": "f2",
+             "note": f"商品 {mom(G, latest):+.2f}%　服務 {mom(S, latest):+.2f}%"},
+            {"k": "名目 PCE MoM", "v": mom(N, latest), "unit": "%", "fmt": "f2", "note": f"YoY {yoy(N):.1f}%"},
+            {"k": "實質 YoY", "v": yoy(R), "unit": "%", "fmt": "f1"},
+        ],
+        "chart": {"label": "實質 PCE MoM %", "type": "bar", "ref": 0,
+                  "points": [[m, mom(R, m)] for m in months_back(latest, 12)]},
+    }
+
+
 def durable(d: dict) -> dict:
     rows = {r["id"]: r for r in d["rows"]}
     N, X, K = (rows[k]["levels"]["NO"] for k in ("DUR", "XT", "NXA"))
@@ -339,7 +359,7 @@ def i92(d: dict) -> dict:
 
 
 KINDS = {"i92": i92, "tsa": tsa, "claims": claims, "nfp": nfp, "wages": wages, "jolts": jolts, "cpi": cpi, "ppi": ppi, "pce": pce,
-         "retail": retail, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
+         "retail": retail, "pce_spending": pce_spending, "durable": durable, "gdp": gdp, "networth": networth, "usedcars": usedcars}
 
 
 def read_live_cards(path: Path) -> dict:

@@ -102,6 +102,16 @@
       "desc": "各業別兩位小數 MoM、控制組、對總額貢獻、3 個月年化、YoY 與前次修正。"
     },
     {
+      "kind": "pce_spending",
+      "group": "零售銷售",
+      "title": "美國 PCE 支出分項",
+      "skill": "us-pce-spending",
+      "url": "https://claude.ai/artifact/5UUr6WCDg7Y1CJwSoDVuok",
+      "data": "pce_spending/data/pce_spending.json",
+      "release": "每月最後一週（Personal Income and Outlays）",
+      "desc": "消費支出含服務，實質／名目切換；商品與服務各分項兩位小數 MoM、貢獻、3 個月年化、YoY；BEA 控制組。"
+    },
+    {
       "kind": "durable",
       "group": "耐久財",
       "title": "美國耐久財訂單與出貨",
