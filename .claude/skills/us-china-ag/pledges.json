@@ -2,6 +2,13 @@
   "_": "承諾內容與來源。協議改變時改這裡，計算腳本會跟著變。單位：黃豆噸、其他農產品美元。",
   "soy_first": {"target_t": 12000000, "start": "2025-10-30", "due": "2025-12-31", "due2": "2026-02-28", "text": "2025 年最後兩個月至少 1,200 萬噸", "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"},
   "soy_annual": {"2026": 25000000, "2027": 25000000, "2028": 25000000},
+  "soy_media": {
+    "_": "媒體估計，依承諾年度；每次更新時搜尋新報導，新增一筆放最前面，舊的保留。lo/hi 單位噸。",
+    "2026": [
+      {"who": "Bloomberg", "date": "2026-12-30", "lo": 24000000, "hi": 24000000, "about": "接近", "note": "原文是「今年至今」下訂，出貨到 2027 年 4 月。看到的轉載沒說明算法", "url": "https://www.ttnews.com/articles/china-meet-us-soybean-pledge"},
+      {"who": "路透", "date": "2026-12-29", "lo": 23200000, "hi": 23700000, "about": "約", "note": "貿易商估計先前已買 2,250–2,300 萬噸，加上隔夜新買的 70 多萬噸（相加是本頁算的）。目標看到 2027 年 8 月的行銷年度", "url": "https://cnbc.com/2026/12/29/china-reportedly-scoops-up-us-soybeans-nears-25-million-ton-purchase-target.html"}
+    ]
+  },
   "ag_annual": {"2026": 17000000000, "2027": 17000000000, "2028": 17000000000},
   "ag_prorate": {"2026": "2026-05-17"}
 }

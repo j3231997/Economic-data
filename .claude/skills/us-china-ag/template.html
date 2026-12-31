@@ -44,6 +44,7 @@ th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;whit
 th:first-child,td:first-child{text-align:left}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--bg)}
 th{color:var(--mut);font-weight:600}tr.tot td{font-weight:700}
 table.txt th,table.txt td{text-align:left;white-space:normal;vertical-align:top;min-width:110px}
+#tm td:last-child{min-width:260px}#tm td:nth-child(3){white-space:nowrap}
 td svg{width:120px;height:26px;display:block;margin-left:auto}
 .tip{position:fixed;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 16px #0003;padding:8px 10px;border-radius:6px;font-size:13px;display:none;z-index:9}
 .tip div{white-space:nowrap}
@@ -63,6 +64,7 @@ footer{margin-top:24px;padding:18px 0 36px;color:var(--mut);font-size:14px;borde
 <h3 id="sh"></h3><p class="note">白宮沒說明一年是指日曆年還是行銷年度，兩種都列。美國出口業者和路透多半看行銷年度。</p>
 <div id="sb"></div>
 <div class="key"><span><i style="background:var(--a)"></i>已出貨</span><span><i style="background:var(--a2)"></i>已下訂、還沒出貨</span><span><i class="l" style="border-left:2px solid var(--ink)"></i>目標</span><span><i class="l" style="border-left:2px dashed var(--b)"></i>時間進度</span></div>
+<div id="md"><h3>和媒體數字比較</h3><p class="note" id="mn"></p><div class="scroll"><table class="txt" id="tm"></table></div></div>
 <h3>各年度累計下訂量</h3><p class="note">行銷年度從 9 月 1 日起算，百萬噸。起點不是零，因為夏天就會預購新豆；出口商向 USDA 申報每筆訂單時要註明在哪個年度出貨，所以分得出來。虛線是本年度已出貨。</p><svg class="c" id="cc" role="img" aria-label="各行銷年度中國累計下訂美國黃豆"></svg>
 <h3>下訂後真的會出貨嗎</h3><p class="note" id="kn"></p><div class="scroll"><table id="tk"></table></div>
 <h3>「未知目的地」有多少是中國</h3><p class="note" id="un"></p><div class="scroll"><table id="tu"></table></div>
@@ -135,6 +137,9 @@ function draw(){
  $('sb').innerHTML=S.rows.map(r=>{
   if(r.k=='my')return bar('行銷年度下訂',my+'，'+y+' 年 9 月到 '+(y+1)+' 年 8 月',r.v,S.target,r.t,'到 '+dt(r.asof)+' 下訂 '+wt(r.v)+' 萬噸，其中已出貨 '+wt(r.ship)+' 萬噸（'+pc(r.ship/S.target)+'）。'+(r.left?'還差 '+wt(r.left)+' 萬噸，'+(r.weeks>=1?'平均每週再下訂 '+wt(r.left/r.weeks)+' 萬噸就能達標；近 4 週平均 '+wt(D.avg4)+' 萬噸。':'年度已結束。'):'已達標。'),r.ship);
   return bar('日曆年下訂'+(r.late?'，扣掉補首批':''),y+' 年 1 到 12 月',r.v,S.target,r.t,(r.late?'到 '+dt(r.asof)+' 下訂 '+wt(r.gross)+' 萬噸，其中 '+wt(r.late)+' 萬噸是補 2025 年首批的缺口，扣掉後 '+wt(r.v)+' 萬噸。不扣的話是 '+pc(r.gross/S.target)+'，會重複計算。':'到 '+dt(r.asof)+' 下訂 '+wt(r.v)+' 萬噸。')+(r.fgis?'全年已出貨 '+wt(r.fgis[1])+' 萬噸（港口檢驗，到 '+sd(r.fgis[0])+(r.late?'，含首批':'')+'）。':''),r.ship)}).join('');
+ {const Q=D.media[ys],r=S.rows.find(r=>r.k=='my');$('md').hidden=!Q||!r;if(Q&&r){const T=S.target,sh=D.moved.at(-1),est=D.unknown!=null&&r.weeks>0?r.v+D.unknown*sh[1]/sh[2]:0,row=(a,b,c,d,e)=>'<tr><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+d+'</td><td>'+e+'</td></tr>',rg=(a,b,f)=>f(a)==f(b)?f(a):f(a)+'–'+f(b);
+  $('tm').innerHTML='<tr><th>來源</th><th>日期</th><th>下訂量（萬噸）</th><th>達成率</th><th>怎麼算</th></tr>'+Q.map(m=>row('<a href="'+m.url+'">'+m.who+'</a>',dt(m.date)+' 報導',m.about+' '+rg(m.lo,m.hi,wt),'約 '+rg(m.lo/T,m.hi/T,pc),m.note)).join('')+row('<b>本頁</b>','資料到 '+dt(r.asof),wt(r.v),pc(r.v/T),'USDA 登記給中國的行銷年度下訂量')+(est?row('本頁，加計部分未知','資料到 '+dt(r.asof),'約 '+wt(est),'約 '+pc(est/T),'再加上未知目的地的 '+pc(sh[1]/sh[2])+'，是估計值'):'');
+  $('mn').textContent='媒體數字來自貿易商或未說明算法，外界無法逐筆核對，僅供對照。日期不同也會造成差距'+(r.asof<Q[0].date?'，本頁資料之後的新訂單還沒算進來。':'。')}}
  const F=D.first,k=F.marks,T=F.target,un=m=>m.unk?'另有 '+wt(m.unk)+' 萬噸目的地「未知」的未出貨訂單，'+(m.v+m.unk<T?'就算全是中國的也不夠。':'之後從未知轉列給中國的有 '+wt(m.later)+' 萬噸，加上去約 '+wt(m.v+m.later)+' 萬噸，'+(m.v+m.later>=T?'所以當時可能已經達標。':'還是不夠。')):'';
  $('fb').innerHTML=bar('到原本期限',dt(F.due)+'，白宮原文',k[0].v,T,null,'下訂 '+wt(k[0].v)+' 萬噸，已出貨 '+wt(k[0].ship)+' 萬噸。'+un(k[0]),k[0].ship)+bar('到放寬後的期限',dt(F.due2)+'，財長 Bessent 的說法',k[1].v,T,null,'下訂 '+wt(k[1].v)+' 萬噸，已出貨 '+wt(k[1].ship)+' 萬噸。'+un(k[1]),k[1].ship);
  $('fn').textContent='白宮原本說 2025 年最後兩個月買完，後來財長改稱 2 月底。'+(F.hit?'USDA 登記給中國的下訂量到 '+dt(F.hit)+' 當週才滿 1,200 萬噸。':'')+'路透引述貿易商，說 1 月中下旬就訂滿；差距可能來自 USDA 還沒列明目的地的訂單。';

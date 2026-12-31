@@ -165,7 +165,7 @@ def metrics(d: dict) -> dict:
     # Default view: soybeans stay on year Y until the Y/Y+1 marketing year is over; other products follow the latest month.
     ysoy = str(min(2028, max(2026, D(last).year - (D(last).month < 9))))
     yag = str(min(2028, max(2026, int(d["latest_month"][:4]))))
-    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "kept": kept, "moved": moved, "first": first, "curves": curves,
+    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "kept": kept, "moved": moved, "media": {k: v for k, v in P.get("soy_media", {}).items() if k != "_"}, "first": first, "curves": curves,
             "weekly": weekly, "avg4": avg4, "unknown": unk[0] if unk else None, "ag": ag, "cum": cum, "pipe": pipe,
             "rows": [r for y in sorted(china) for r in china[y]][-16:], "ysoy": ysoy if ysoy in soy else max(soy), "yag": yag if yag in ag else max(ag)}
 
