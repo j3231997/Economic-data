@@ -116,6 +116,27 @@ def esr(code: int, country: int, my: int) -> list[list]:
     return sorted(rows)
 
 
+def split_all(raw: list[dict]) -> tuple[list[list], list[list]]:
+    """All-destination soybean rows -> (unknown rows in esr() layout, weekly [week, switched to China, switched to all named]).
+
+    grossNewSales leaves out sales moved in from another destination, so net minus gross is what was switched in
+    (less that week's cancellations). Checked against the switch tonnages in USDA's weekly highlights.
+    """
+    unknown, sw = [], {}
+    for r in raw:
+        w = r["weekEndingDate"][:10]
+        if r["countryCode"] == UNKNOWN:
+            unknown.append([w, r["currentMYNetSales"], r["nextMYNetSales"], r["weeklyExports"], r["accumulatedExports"],
+                            r["outstandingSales"], r["nextMYOutstandingSales"]])
+            continue
+        x = max(0, r["currentMYNetSales"] - r["grossNewSales"])
+        v = sw.setdefault(w, [w, 0, 0])
+        v[2] += x
+        if r["countryCode"] == CHINA:
+            v[1] += x
+    return sorted(unknown), [sw[w] for w in sorted(sw)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true")
@@ -134,7 +155,14 @@ def main() -> None:
         sales[str(code)] = {"name": name, "start": start, "china": {
             str(y): keep.get(str(y)) or pool.submit(esr, code, CHINA, y) for y in range(first, cur + 1)}}
     cur = my_of(today, 9)
-    sales["801"]["unknown"] = {str(y): esr(801, UNKNOWN, y) for y in range(2026, cur + 1)}
+    had = old.get("sales", {}).get("801", {})
+    unknown, switch = dict(had.get("unknown", {})), dict(had.get("switch", {}))
+    for y in range(2018, cur + 1):
+        if a.full or y >= cur or str(y) not in switch or (y == cur - 1 and today.month in (9, 10)):
+            u, switch[str(y)] = split_all(get(f"/esr/exports/commodityCode/801/allCountries/marketYear/{y}"))
+            if y >= 2026:
+                unknown[str(y)] = u
+    sales["801"]["unknown"], sales["801"]["switch"] = dict(sorted(unknown.items())), dict(sorted(switch.items()))
     for x in sales.values():
         x["china"] = {k: f if isinstance(f, list) else f.result() for k, f in x["china"].items()}
 

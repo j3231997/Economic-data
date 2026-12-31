@@ -47,6 +47,7 @@ def metrics(d: dict) -> dict:
     # First tranche and running total since the deal. `at(day)` = position in the last weekly report up to that day.
     F = P["soy_first"]
     U = {int(k): {r[0]: r for r in v} for k, v in d["sales"]["801"].get("unknown", {}).items() if v}
+    SW = {int(k): v for k, v in d["sales"]["801"].get("switch", {}).items()}
     since_w = [w for w in weeks if w >= F["start"]]
     base = total[before(F["start"])]
     since, run_ship, ship_cum = {}, 0, {}
@@ -60,7 +61,9 @@ def metrics(d: dict) -> dict:
         if nxt and (D(nxt) - D(day)).days <= 1:  # a week ending the day after the deadline covers it better
             w = nxt
         u = sum(r[5] for y in U.values() for k, r in y.items() if k == w)
-        return {"w": w, "v": since[w], "ship": ship_cum[w], "unk": u}
+        # what later moved from "unknown" to China in the marketing year running at that date
+        later = sum(r[1] for r in SW.get(next(y for y in china if D(w) <= dt.date(y, 9, 4)), []) if r[0] > w)
+        return {"w": w, "v": since[w], "ship": ship_cum[w], "unk": u, "later": later}
 
     # Required path: the first tranche by its original deadline, then each year's pledge spread evenly over the calendar year.
     path = [[F["start"], 0], [F["due"], F["target_t"]]]
@@ -108,6 +111,10 @@ def metrics(d: dict) -> dict:
 
     # How much of what was bought got shipped, per finished marketing year
     kept = [[f"{y - 1}/{str(y)[2:]}", max(r[4] + r[5] for r in v), v[-1][4]] for y, v in china.items() if D(last) > dt.date(y, 9, 10)]
+
+    # Share of sales switched out of "unknown" that went to China, by marketing year
+    moved = [[f"{y - 1}/{str(y)[2:]}", sum(r[1] for r in v), sum(r[2] for r in v)] for y, v in SW.items()]
+    moved = [r for r in moved if r[2]]
 
     # Cumulative commitments by week of the marketing year
     curves = {}
@@ -158,7 +165,7 @@ def metrics(d: dict) -> dict:
     # Default view: soybeans stay on year Y until the Y/Y+1 marketing year is over; other products follow the latest month.
     ysoy = str(min(2028, max(2026, D(last).year - (D(last).month < 9))))
     yag = str(min(2028, max(2026, int(d["latest_month"][:4]))))
-    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "kept": kept, "first": first, "curves": curves,
+    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "kept": kept, "moved": moved, "first": first, "curves": curves,
             "weekly": weekly, "avg4": avg4, "unknown": unk[0] if unk else None, "ag": ag, "cum": cum, "pipe": pipe,
             "rows": [r for y in sorted(china) for r in china[y]][-16:], "ysoy": ysoy if ysoy in soy else max(soy), "yag": yag if yag in ag else max(ag)}
 
@@ -180,6 +187,7 @@ def main() -> None:
             print(f"soy {y} {r['k']:<4} {r['v']/1e6:6.2f} Mt = {r['v']/s['target']:.1%} (time {r['t']:.0%}, as of {r['asof']})"
                   + (f"  gross {r['gross']/1e6:.2f}; shipped ESR {r['gship']/1e6:.2f} Mt, FGIS {r['fgis'][1]/1e6:.2f} Mt to {r['fgis'][0]}" if r["k"] == "cy" and r["fgis"] else ""))
     print("first tranche", {k: v for k, v in m["first"].items() if k in ("marks", "hit", "since", "low")})
+    print("switched from unknown, China share:", ", ".join(f"{a} {b/c:.0%}" for a, b, c in m["moved"]))
     print("shipped / peak bought:", ", ".join(f"{a} {c/b:.0%}" for a, b, c in m["kept"]))
     for y, s in m["ag"].items():
         for r in s["rows"]:
