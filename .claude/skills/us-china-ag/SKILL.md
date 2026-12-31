@@ -13,7 +13,7 @@ description: 追蹤中國採購美國農產品的貿易協議達成率：黃豆 
    ```bash
    python3 .claude/skills/us-china-ag/scripts/fetch_china_ag.py
    ```
-   寫到 `china_ag/data/`（`china_ag.json`、`esr_weekly.csv`、`census_monthly.csv`）。每週資料重抓最近兩個年度；海關月資料只重抓最近 6 個月，`--full` 全部重抓（每年 6 月左右 Census 年度修正後做一次）。
+   寫到 `china_ag/data/`（`china_ag.json`、`esr_weekly.csv`、`census_monthly.csv`）。每週資料只重抓目前年度（換年後兩個月內連上一年度一起）；海關有新月份時才重抓最近 6 個月，`--full` 全部重抓（每年 6 月左右 Census 年度修正後做一次）。
 2. 看終端輸出：
    - `week 舊 -> 新` 有沒有前進。沒前進代表 USDA 還沒公布，回報即可，不用重新發布。
    - 核對：2024 年農產品總額約 244 億、2025 年約 83 億美元（官方公布值）。
@@ -53,7 +53,7 @@ description: 追蹤中國採購美國農產品的貿易協議達成率：黃豆 
 
 ## 注意
 
-- API 用 `FAS_API_KEY` 環境變數，沒設就用公開的 `DEMO_KEY`，有流量限制；出現 429 就等一小時，或到 https://api.data.gov/signup/ 申請免費金鑰。
+- API 用 `FAS_API_KEY` 環境變數，沒設就用公開的 `DEMO_KEY`，每小時只有約 10 次且額度共用。腳本平常只查 8 次左右（黃豆一次抓所有國家），出現 429 就照訊息的秒數等一下再執行一次，已抓到的會沿用（快取 6 小時）；或到 https://api.data.gov/signup/ 申請免費金鑰。
 - GATS `/commodities` 的 `isAgCommodity` 旗標是反的（黃豆 false、觀賞魚 true），所以腳本自己列 HS 代碼。
 - `esrqs.fas.usda.gov`（USDA 查詢網站）從雲端環境連不上，憑證驗證失敗；用 API，不要關掉憑證檢查。
 - 換年：黃豆預設年度到 Y+1 年 9 月才換，其他農產品有新年度 1 月資料就換；兩個區塊各有年度按鈕。

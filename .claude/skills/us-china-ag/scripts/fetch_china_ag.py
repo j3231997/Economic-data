@@ -13,7 +13,8 @@ Usage (from the repo root):
     python3 .claude/skills/us-china-ag/scripts/fetch_china_ag.py [--full]
 
 The API key comes from FAS_API_KEY; without it the public DEMO_KEY is used (low rate limit).
-Months already stored are reused except the latest 6 (Census revises); --full refetches everything.
+Finished marketing years are reused. Stored months are reused too, except the latest 6 when a new month is out
+(Census revises then); --full refetches everything. After a 429 just run it again later: answers are cached for 6 hours.
 """
 from __future__ import annotations
 
@@ -21,8 +22,10 @@ import argparse
 import csv
 import io
 import datetime as dt
+import functools
 import json
 import os
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -58,17 +61,29 @@ def is_ag(h: str) -> bool:
     return h.startswith(ALSO_AG) or (h < "25" and not h.startswith(NOT_AG))
 
 
+CACHE = Path(tempfile.gettempdir()) / "china_ag_cache"  # answers of the last 6 hours, so a rate-limited run can resume
+
+
+@functools.cache  # an empty (not yet released) month is asked for only once per run
 def get(path: str):
     err = None
+    hit = CACHE / (path.strip("/").replace("/", "_") + ".json")
+    if hit.exists() and time.time() - hit.stat().st_mtime < 6 * 3600:
+        return json.loads(hit.read_text(encoding="utf-8"))
     for i in range(5):
         try:
             req = urllib.request.Request(BASE + path, headers={"X-Api-Key": KEY, "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=120) as r:
-                return json.load(r)
+                body = json.load(r)
+            if body:
+                CACHE.mkdir(exist_ok=True)
+                hit.write_text(json.dumps(body), encoding="utf-8")
+            return body
         except urllib.error.HTTPError as e:
             err = e
             if e.code == 429:
-                raise SystemExit("USDA API rate limit reached (429). Wait an hour, or set FAS_API_KEY "
+                raise SystemExit(f"USDA API rate limit reached (429). Run again in {e.headers.get('Retry-After', '3600')} seconds; "
+                                 "answers so far are cached and will be reused. Or set FAS_API_KEY "
                                  "(free key: https://api.data.gov/signup/). Nothing was written.")
             if e.code < 500:
                 raise SystemExit(f"{path}: HTTP {e.code}. Nothing was written.")
@@ -109,11 +124,14 @@ def my_of(day: dt.date, start: int) -> int:
     return day.year if start == 1 else day.year + (day.month >= start)
 
 
+def rows_of(raw: list[dict], country: int) -> list[list]:
+    return sorted([r["weekEndingDate"][:10], r["currentMYNetSales"], r["nextMYNetSales"], r["weeklyExports"],
+                   r["accumulatedExports"], r["outstandingSales"], r["nextMYOutstandingSales"]]
+                  for r in raw if r["countryCode"] == country)
+
+
 def esr(code: int, country: int, my: int) -> list[list]:
-    rows = [[r["weekEndingDate"][:10], r["currentMYNetSales"], r["nextMYNetSales"], r["weeklyExports"],
-             r["accumulatedExports"], r["outstandingSales"], r["nextMYOutstandingSales"]]
-            for r in get(f"/esr/exports/commodityCode/{code}/countryCode/{country}/marketYear/{my}")]
-    return sorted(rows)
+    return rows_of(get(f"/esr/exports/commodityCode/{code}/countryCode/{country}/marketYear/{my}"), country)
 
 
 def split_all(raw: list[dict]) -> tuple[list[list], list[list]]:
@@ -122,19 +140,17 @@ def split_all(raw: list[dict]) -> tuple[list[list], list[list]]:
     grossNewSales leaves out sales moved in from another destination, so net minus gross is what was switched in
     (less that week's cancellations). Checked against the switch tonnages in USDA's weekly highlights.
     """
-    unknown, sw = [], {}
+    sw = {}
     for r in raw:
         w = r["weekEndingDate"][:10]
         if r["countryCode"] == UNKNOWN:
-            unknown.append([w, r["currentMYNetSales"], r["nextMYNetSales"], r["weeklyExports"], r["accumulatedExports"],
-                            r["outstandingSales"], r["nextMYOutstandingSales"]])
             continue
         x = max(0, r["currentMYNetSales"] - r["grossNewSales"])
         v = sw.setdefault(w, [w, 0, 0])
         v[2] += x
         if r["countryCode"] == CHINA:
             v[1] += x
-    return sorted(unknown), [sw[w] for w in sorted(sw)]
+    return rows_of(raw, UNKNOWN), [sw[w] for w in sorted(sw)]
 
 
 def main() -> None:
@@ -147,28 +163,40 @@ def main() -> None:
     pool = ThreadPoolExecutor(4)
     # Weekly export sales. Rows: [week, net sales this MY, net sales next MY, exports, accumulated, outstanding, next-MY outstanding]
     sales: dict[str, dict] = {}
-    for code, (name, start) in ESR.items():
-        cur = my_of(today, start)
-        first = 2017 if code == 801 else 2026  # soybeans go back further to measure how much of what is bought gets shipped
-        had = old.get("sales", {}).get(str(code), {}).get("china", {})
-        keep = {str(y): had[str(y)] for y in range(first, cur - 1) if had.get(str(y)) and not a.full}  # finished years
-        sales[str(code)] = {"name": name, "start": start, "china": {
-            str(y): keep.get(str(y)) or pool.submit(esr, code, CHINA, y) for y in range(first, cur + 1)}}
+    # The public key allows very few calls an hour, so ask only for what can have changed, soybeans first.
+    def settled(y: int, cur: int, start: int, stored) -> bool:
+        """A finished marketing year that is stored and past its first two months of late changes."""
+        return bool(stored) and not a.full and (y < cur - 1 or (y == cur - 1 and (today.month - start) % 12 >= 2))
+
     cur = my_of(today, 9)
     had = old.get("sales", {}).get("801", {})
-    unknown, switch = dict(had.get("unknown", {})), dict(had.get("switch", {}))
-    for y in range(2018, cur + 1):
-        if a.full or y >= cur or str(y) not in switch or (y == cur - 1 and today.month in (9, 10)):
-            u, switch[str(y)] = split_all(get(f"/esr/exports/commodityCode/801/allCountries/marketYear/{y}"))
+    china, unknown, switch = dict(had.get("china", {})), dict(had.get("unknown", {})), dict(had.get("switch", {}))
+    if a.full or "2017" not in china:
+        china["2017"] = esr(801, CHINA, 2017)
+    for y in range(cur, 2017, -1):  # one all-destinations answer holds China, unknown and the switches
+        if not settled(y, cur, 9, switch.get(str(y))):
+            raw = get(f"/esr/exports/commodityCode/801/allCountries/marketYear/{y}")
+            china[str(y)] = rows_of(raw, CHINA)
+            u, switch[str(y)] = split_all(raw)
             if y >= 2026:
                 unknown[str(y)] = u
-    sales["801"]["unknown"], sales["801"]["switch"] = dict(sorted(unknown.items())), dict(sorted(switch.items()))
-    for x in sales.values():
-        x["china"] = {k: f if isinstance(f, list) else f.result() for k, f in x["china"].items()}
+    sales["801"] = {"name": ESR[801][0], "start": 9, "china": dict(sorted(china.items())),
+                    "unknown": dict(sorted(unknown.items())), "switch": dict(sorted(switch.items()))}
+    for code, (name, start) in ESR.items():
+        if code == 801:
+            continue
+        c = my_of(today, start)
+        had = old.get("sales", {}).get(str(code), {}).get("china", {})
+        sales[str(code)] = {"name": name, "start": start, "china": {
+            str(y): had[str(y)] if settled(y, c, start, had.get(str(y))) else esr(code, CHINA, y) for y in range(2026, c + 1)}}
 
     # Monthly Census exports
     months: dict[str, dict] = dict(old.get("months", {}))
-    refetch = set(sorted(months)[-6:])
+    prev = (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    fresh = next((k for k in (f"{y}-{m:02d}" for y in range(FIRST_YEAR, today.year + 1) for m in range(1, 13))
+                  if k > max(months, default="") and k <= prev), None)
+    # Older months are revised only when a new month comes out, so look for that one first.
+    refetch = set(sorted(months)[-6:]) if months and fresh and get(f"/gats/censusExports/partnerCode/CH/year/{fresh[:4]}/month/{int(fresh[5:])}") else set()
     want = [f"{y}-{m:02d}" for y in range(FIRST_YEAR, today.year + 1) for m in range(1, 13) if (y, m) < (today.year, today.month)]
     jobs = {k: pool.submit(get, f"/gats/censusExports/partnerCode/CH/year/{k[:4]}/month/{int(k[5:])}")
             for k in want if a.full or k not in months or k in refetch}
