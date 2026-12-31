@@ -128,13 +128,15 @@ def main() -> None:
     sales: dict[str, dict] = {}
     for code, (name, start) in ESR.items():
         cur = my_of(today, start)
-        first = 2024 if code == 801 else 2026
-        sales[str(code)] = {"name": name, "start": start,
-                            "china": {str(y): pool.submit(esr, code, CHINA, y) for y in range(first, cur + 1)}}
+        first = 2017 if code == 801 else 2026  # soybeans go back further to measure how much of what is bought gets shipped
+        had = old.get("sales", {}).get(str(code), {}).get("china", {})
+        keep = {str(y): had[str(y)] for y in range(first, cur - 1) if had.get(str(y)) and not a.full}  # finished years
+        sales[str(code)] = {"name": name, "start": start, "china": {
+            str(y): keep.get(str(y)) or pool.submit(esr, code, CHINA, y) for y in range(first, cur + 1)}}
     cur = my_of(today, 9)
-    sales["801"]["unknown"] = {str(cur): esr(801, UNKNOWN, cur)}
+    sales["801"]["unknown"] = {str(y): esr(801, UNKNOWN, y) for y in range(2026, cur + 1)}
     for x in sales.values():
-        x["china"] = {k: f.result() for k, f in x["china"].items()}
+        x["china"] = {k: f if isinstance(f, list) else f.result() for k, f in x["china"].items()}
 
     # Monthly Census exports
     months: dict[str, dict] = dict(old.get("months", {}))
@@ -201,7 +203,7 @@ def main() -> None:
 
     # Console summary for checking
     print(f"week {old.get('latest_week')} -> {d['latest_week']}; month {old.get('latest_month')} -> {d['latest_month']}")
-    for my, rows in sales["801"]["china"].items():
+    for my, rows in list(sales["801"]["china"].items())[-3:]:
         if rows:
             print(f"soybeans MY{int(my)-1}/{my[2:]}: {rows[-1][0]} shipped {rows[-1][4]:,} + outstanding {rows[-1][5]:,} = {rows[-1][4]+rows[-1][5]:,}")
     for y, w in insp.items():

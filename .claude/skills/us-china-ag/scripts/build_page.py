@@ -44,6 +44,40 @@ def metrics(d: dict) -> dict:
     weekly = [[w, total[w] - total[weeks[weeks.index(w) - 1]], shipped[w]] for w in wk]
     avg4 = sum(x[1] for x in weekly[-4:]) / 4
 
+    # First tranche and running total since the deal. `at(day)` = position in the last weekly report up to that day.
+    F = P["soy_first"]
+    U = {int(k): {r[0]: r for r in v} for k, v in d["sales"]["801"].get("unknown", {}).items() if v}
+    since_w = [w for w in weeks if w >= F["start"]]
+    base = total[before(F["start"])]
+    since, run_ship, ship_cum = {}, 0, {}
+    for w in since_w:
+        run_ship += shipped[w]
+        since[w], ship_cum[w] = total[w] - base, run_ship
+
+    def at(day: str) -> dict:
+        w = next(w for w in reversed(since_w) if w <= day)
+        nxt = next((x for x in since_w if x > day), None)
+        if nxt and (D(nxt) - D(day)).days <= 1:  # a week ending the day after the deadline covers it better
+            w = nxt
+        u = sum(r[5] for y in U.values() for k, r in y.items() if k == w)
+        return {"w": w, "v": since[w], "ship": ship_cum[w], "unk": u}
+
+    # Required path: the first tranche by its original deadline, then each year's pledge spread evenly over the calendar year.
+    path = [[F["start"], 0], [F["due"], F["target_t"]]]
+    for ys, t in P["soy_annual"].items():
+        path.append([f"{ys}-12-31", path[-1][1] + t])
+
+    def need(day: str) -> float:
+        for (d0, v0), (d1, v1) in zip(path, path[1:]):
+            if d0 <= day <= d1:
+                return v0 + (v1 - v0) * (D(day) - D(d0)).days / (D(d1) - D(d0)).days
+        return path[-1][1]
+
+    track = [[w, since[w], ship_cum[w], round(need(w))] for w in since_w]
+    first = {"target": F["target_t"], "url": F["url"], "due": F["due"], "due2": F["due2"], "marks": [at(F["due"]), at(F["due2"])],
+             "hit": next((w for w in since_w if since[w] >= F["target_t"]), None), "since": since[last],
+             "track": track, "path": path, "low": min((r for r in track if r[0] > F["due"]), key=lambda r: r[1] - r[3])}
+
     # The week ending Thursday belongs to the calendar year holding most of its days (ending Jan 4 or later).
     soy = {}
     for ys, target in P["soy_annual"].items():
@@ -55,39 +89,32 @@ def metrics(d: dict) -> dict:
         c = commit(my, last)
         if c:
             r = by.get(my, {}).get(last) or (china[my][-1] if my in china else None)
-            sh = r[4] if r else 0
             asof = min(D(last), end)
-            rows.append({"k": "my", "v": c, "ship": sh, "t": max(0, (asof - start).days + 1) / 365,
+            rows.append({"k": "my", "v": c, "ship": r[4] if r else 0, "t": max(0, (asof - start).days + 1) / 365,
                          "asof": last, "left": max(0, target - c), "weeks": max(0, (end - asof).days / 7)})
         cy = [w for w in weeks if f"{y}-01-04" <= w < f"{y + 1}-01-04"]
         if cy:
             t = min(1.0, (min(D(cy[-1]), dt.date(y, 12, 31)) - dt.date(y, 1, 1)).days / 364)
-            rows.append({"k": "cy", "v": total[cy[-1]] - total[before(f"{y}-01-04")], "t": t, "asof": cy[-1]})
-        fg = d["inspections"].get(ys)
-        if fg:
-            w = max(fg)
-            e = [x for x in weeks if x <= w and f"{y}-01-04" <= x]
-            rows.append({"k": "ship", "v": sum(fg.values()), "asof": w,
-                         "t": min(1.0, (min(D(w), dt.date(y, 12, 31)) - dt.date(y, 1, 1)).days / 364),
-                         "esr": sum(shipped[x] for x in e), "esr_asof": e[-1] if e else None})
+            prev = before(f"{y}-01-04")
+            gross, gship = total[cy[-1]] - total[prev], sum(shipped[w] for w in cy)
+            # 2026 purchases first had to finish the 2025 tranche; take that part out so it is not counted twice.
+            late = max(0, F["target_t"] - since[prev]) if y == 2026 else 0
+            lship = max(0, F["target_t"] - ship_cum[prev]) if y == 2026 else 0
+            fg = d["inspections"].get(ys)
+            rows.append({"k": "cy", "v": max(0, gross - late), "ship": max(0, gship - lship), "gross": gross, "gship": gship,
+                         "late": late, "t": t, "asof": cy[-1], "fgis": [max(fg), sum(fg.values())] if fg else None})
         if rows:
             soy[ys] = {"target": target, "rows": rows}
 
-    F = P["soy_first"]
-    base = total[before(F["start"])]
-    since = {w: total[w] - base for w in weeks if w >= F["start"]}
-    hit = next((w for w, v in since.items() if v >= F["target_t"]), None)
-    at = lambda day: next(([w, since[w]] for w in reversed(list(since)) if w <= day), None)
-    first = {"target": F["target_t"], "url": F["url"], "marks": [at("2026-01-01"), at("2026-02-28")], "hit": hit,
-             "since": since[last], "rest": since[last] - F["target_t"]}
+    # How much of what was bought got shipped, per finished marketing year
+    kept = [[f"{y - 1}/{str(y)[2:]}", max(r[4] + r[5] for r in v), v[-1][4]] for y, v in china.items() if D(last) > dt.date(y, 9, 10)]
 
     # Cumulative commitments by week of the marketing year
     curves = {}
-    for y, v in china.items():
+    for y, v in list(china.items())[-4:]:
         curves[f"{y - 1}/{str(y)[2:]}"] = [[(D(r[0]) - dt.date(y - 1, 9, 1)).days // 7, r[4] + r[5], r[4], r[0]]
                                             for r in v if D(r[0]) <= dt.date(y, 9, 5)]
-    U = d["sales"]["801"].get("unknown", {})
-    unk = [v[-1][5] + v[-1][6] for v in U.values() if v and v[-1][0] == last]
+    unk = [y[last][5] + y[last][6] for k, y in sorted(U.items(), reverse=True) if last in y]
 
     # Everything except soybeans, US$ (Census exports, FAS value)
     M = d["months"]
@@ -131,7 +158,7 @@ def metrics(d: dict) -> dict:
     # Default view: soybeans stay on year Y until the Y/Y+1 marketing year is over; other products follow the latest month.
     ysoy = str(min(2028, max(2026, D(last).year - (D(last).month < 9))))
     yag = str(min(2028, max(2026, int(d["latest_month"][:4]))))
-    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "first": first, "curves": curves,
+    return {"fetched": d["fetched_at"], "week": last, "month": d["latest_month"], "soy": soy, "kept": kept, "first": first, "curves": curves,
             "weekly": weekly, "avg4": avg4, "unknown": unk[0] if unk else None, "ag": ag, "cum": cum, "pipe": pipe,
             "rows": [r for y in sorted(china) for r in china[y]][-16:], "ysoy": ysoy if ysoy in soy else max(soy), "yag": yag if yag in ag else max(ag)}
 
@@ -151,8 +178,9 @@ def main() -> None:
     for y, s in m["soy"].items():
         for r in s["rows"]:
             print(f"soy {y} {r['k']:<4} {r['v']/1e6:6.2f} Mt = {r['v']/s['target']:.1%} (time {r['t']:.0%}, as of {r['asof']})"
-                  + (f"  ESR shipped {r['esr']/1e6:.2f} Mt as of {r['esr_asof']}" if r["k"] == "ship" else ""))
-    print("first tranche", {k: v for k, v in m["first"].items() if k != "url"})
+                  + (f"  gross {r['gross']/1e6:.2f}; shipped ESR {r['gship']/1e6:.2f} Mt, FGIS {r['fgis'][1]/1e6:.2f} Mt to {r['fgis'][0]}" if r["k"] == "cy" and r["fgis"] else ""))
+    print("first tranche", {k: v for k, v in m["first"].items() if k in ("marks", "hit", "since", "low")})
+    print("shipped / peak bought:", ", ".join(f"{a} {c/b:.0%}" for a, b, c in m["kept"]))
     for y, s in m["ag"].items():
         for r in s["rows"]:
             print(f"ag  {y} {r['k']:<4} ${r['v']/1e9:.2f}B / {r['target']/1e9:.2f} = {r['v']/r['target']:.1%} (time {r['t']:.0%})")

@@ -1,6 +1,6 @@
 {
   "_": "承諾內容與來源。協議改變時改這裡，計算腳本會跟著變。單位：黃豆噸、其他農產品美元。",
-  "soy_first": {"target_t": 12000000, "start": "2025-10-30", "text": "2025 年最後兩個月至少 1,200 萬噸", "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"},
+  "soy_first": {"target_t": 12000000, "start": "2025-10-30", "due": "2025-12-31", "due2": "2026-02-28", "text": "2025 年最後兩個月至少 1,200 萬噸", "url": "https://www.whitehouse.gov/fact-sheets/2025/11/fact-sheet-president-donald-j-trump-strikes-deal-on-economic-and-trade-relations-with-china/"},
   "soy_annual": {"2026": 25000000, "2027": 25000000, "2028": 25000000},
   "ag_annual": {"2026": 17000000000, "2027": 17000000000, "2028": 17000000000},
   "ag_prorate": {"2026": "2026-05-17"}

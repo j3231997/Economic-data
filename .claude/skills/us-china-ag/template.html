@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>中國採購美國農產品達成率</title>
-<meta name="claude:search" content="Tracker of China's US farm-purchase pledges: 25 million tonnes of soybeans a year and $17 billion a year of other farm products. Progress bars show the soybean pledge under three counting rules (marketing-year sales, calendar-year sales, calendar-year shipments) with a time-elapsed marker, plus charts of cumulative sales, weekly net sales and monthly exports by product. Built from USDA export sales, FGIS inspections and Census data.">
+<meta name="claude:search" content="Tracker of China's US farm-purchase pledges: 25 million tonnes of soybeans a year and $17 billion a year of other farm products. Progress bars show the 2025 first tranche against its deadlines and the 2026 soybean pledge by marketing year and calendar year with a time-elapsed marker, plus charts of cumulative purchases against the pledged path, weekly net sales and monthly exports by product. Built from USDA export sales, FGIS inspections and Census data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#101418,#efefef);--mut:light-dark(#5a6068,#a2a6ab);--line:light-dark(#e6e7e9,#33363a);--key:#ffd84a;--soft:light-dark(#f4f4f2,#232527);
@@ -53,12 +53,17 @@ footer{margin-top:24px;padding:18px 0 36px;color:var(--mut);font-size:14px;borde
 </style></head><body>
 <div class="w"><header><h1 id="h1">中國採購美國農產品達成率</h1><p id="lede"></p></header><div class="figs" id="figs"></div></div>
 <main class="w">
+<section><h2>黃豆有沒有照協議買</h2><p class="note" id="pn"></p>
+<svg class="c" id="cp" role="img" aria-label="協議以來中國累計購買美國黃豆與承諾進度"></svg>
+<div class="key"><span><i style="background:var(--a);height:4px;vertical-align:3px"></i>累計購買（含還沒出貨）</span><span><i style="background:var(--a2);height:4px;vertical-align:3px"></i>其中已出貨</span><span><i class="l" style="width:16px;height:0;border-top:2px dashed var(--ink);vertical-align:4px"></i>承諾進度</span></div>
+<h3>2025 年首批：1,200 萬噸</h3><p class="note" id="fn"></p><div id="fb"></div>
+</section>
 <section><div class="hd"><h2>黃豆：每年 2,500 萬噸</h2><div class="grp" id="ys" role="group" aria-label="黃豆承諾年度"></div></div>
-<p class="note">白宮沒有說明用哪種算法，所以三種並列。市場和路透多半看第一種。</p>
+<p class="note">白宮寫的是「2026、2027、2028 各年購買」，沒說明是日曆年還是行銷年度，兩種都列。美國出口業者和路透多半看行銷年度。</p>
 <div id="sb"></div>
-<div class="key"><span><i style="background:var(--a)"></i>已裝運或已購買</span><span><i style="background:var(--a2)"></i>已簽約、還沒裝運</span><span><i class="l" style="border-left:2px solid var(--ink)"></i>目標</span><span><i class="l" style="border-left:2px dashed var(--b)"></i>時間進度</span></div>
-<h3>協議以來總帳</h3><p class="note" id="fn"></p><div id="fb"></div>
-<h3>行銷年度累計簽約量</h3><p class="note">每年 9 月 1 日起算，含已裝運和未裝運，百萬噸。虛線是本年度已裝運。</p><svg class="c" id="cc" role="img" aria-label="各行銷年度中國累計簽約美國黃豆"></svg>
+<div class="key"><span><i style="background:var(--a)"></i>已出貨</span><span><i style="background:var(--a2)"></i>已購買、還沒出貨</span><span><i class="l" style="border-left:2px solid var(--ink)"></i>目標</span><span><i class="l" style="border-left:2px dashed var(--b)"></i>時間進度</span></div>
+<h3>各年度累計購買量</h3><p class="note">行銷年度從 9 月 1 日起算，百萬噸。起點不是零，因為夏天就會預購新豆。虛線是本年度已出貨。</p><svg class="c" id="cc" role="img" aria-label="各行銷年度中國累計購買美國黃豆"></svg>
+<h3>買了最後會出貨嗎</h3><p class="note" id="kn"></p><div class="scroll"><table id="tk"></table></div>
 <h3>每週淨購買量</h3><p class="note" id="wn"></p><svg class="c sm" id="cw" role="img" aria-label="中國每週淨購買美國黃豆"></svg>
 <details><summary>近 16 週數據</summary><div class="scroll"><table id="tw"></table></div></details>
 </section>
@@ -71,9 +76,9 @@ footer{margin-top:24px;padding:18px 0 36px;color:var(--mut);font-size:14px;borde
 </section>
 <section><h2>各家怎麼算</h2><p class="note">同一份承諾，換個算法結論就不同。</p><div class="scroll"><table class="txt">
 <tr><th>來源</th><th>看什麼</th><th>期間</th><th>本頁對應</th></tr>
-<tr><td><a href="https://www.bnnbloomberg.ca/business/international/2026/12/29/china-scoops-up-us-soybeans-nears-25-million-ton-purchase-target-reuters-exclusive/">路透</a></td><td>貿易商估計的購買量</td><td>行銷年度，到 2027 年 8 月</td><td>黃豆第一種。貿易商會算進 USDA 還沒列出的訂單，數字較高</td></tr>
-<tr><td><a href="https://www.agri-pulse.com/articles/23991-tracking-chinas-soybean-purchases/amp">Agri-Pulse</a></td><td>USDA 每週出口銷售，加上每日大額銷售，另列「未知目的地」</td><td>協議後累計</td><td>協議以來總帳</td></tr>
-<tr><td><a href="https://www.rfdtv.com/china-soybean-pledge-raises-2026-sales-tracking-questions">RFD-TV</a></td><td>指出銷售、裝運、到港三種算法差很多，裝運約晚六週</td><td>未定</td><td>三種並列的理由</td></tr>
+<tr><td><a href="https://www.bnnbloomberg.ca/business/international/2026/12/29/china-scoops-up-us-soybeans-nears-25-million-ton-purchase-target-reuters-exclusive/">路透</a></td><td>貿易商估計的購買量</td><td>行銷年度，到 2027 年 8 月</td><td>行銷年度算法。貿易商會算進 USDA 還沒列出的訂單，數字較高</td></tr>
+<tr><td><a href="https://www.agri-pulse.com/articles/23991-tracking-chinas-soybean-purchases/amp">Agri-Pulse</a></td><td>USDA 每週出口銷售，加上每日大額銷售，另列「未知目的地」</td><td>協議後累計</td><td>「有沒有照協議買」那張圖</td></tr>
+<tr><td><a href="https://www.rfdtv.com/china-soybean-pledge-raises-2026-sales-tracking-questions">RFD-TV</a></td><td>指出銷售、出貨、到港三種算法差很多，出貨約晚六週</td><td>未定</td><td>購買與出貨分開列的理由</td></tr>
 <tr><td><a href="https://www.allagnews.com/china-falls-billions-short-of-agricultural-purchase-commitment/">Fred Gale</a></td><td>海關出口額，農產品加相關產品</td><td>日曆年，不折算</td><td>其他農產品「全年」</td></tr>
 </table></div></section>
 </main>
@@ -102,11 +107,18 @@ function curves(){const s=$('cc'),W=s.clientWidth,H=s.clientHeight,P={l:36,r:66,
  for(const k of CK){const a=D.curves[k],L=k==CK.at(-1),e=a.at(-1);g+=ln(a,1,CC(k),L?3.5:1.75);if(L){g+=ln(a,2,CC(k),2,'5 4')+'<circle cx="'+X(e[0])+'" cy="'+Y(e[1]/1e6)+'" r="4.5" fill="'+CC(k)+'"/>'}E.push({n:k,x:X(e[0]),y:Y(e[1]/1e6)})}
  const near=E.filter(e=>e.x>W-P.r-40),far=E.filter(e=>e.x<=W-P.r-40);g+=ends(near,0)+far.map(e=>'<text class="e" x="'+(e.x+9)+'" y="'+(e.y+4)+'">'+e.n+'</text>').join('');
  s.innerHTML=g+curL(H,P);
- hov(s,X,n,i=>{const q=CK.map(k=>[k,D.curves[k].find(r=>r[0]==i)]).filter(z=>z[1]).reverse();return q.length&&'<b>第 '+(i+1)+' 週</b>'+q.map(([k,r])=>'<div>'+k+'（'+sd(r[3])+'）簽約 '+wt(r[1])+' 萬噸，已裝運 '+wt(r[2])+'</div>').join('')},P,W)}
+ hov(s,X,n,i=>{const q=CK.map(k=>[k,D.curves[k].find(r=>r[0]==i)]).filter(z=>z[1]).reverse();return q.length&&'<b>第 '+(i+1)+' 週</b>'+q.map(([k,r])=>'<div>'+k+'（'+sd(r[3])+'）購買 '+wt(r[1])+' 萬噸，已出貨 '+wt(r[2])+'</div>').join('')},P,W)}
+function pathc(){const s=$('cp'),W=s.clientWidth,H=s.clientHeight,P={l:36,r:W<600?14:96,t:16,b:28};if(!W)return;const F=D.first,A=F.track,ms=x=>Date.parse(x),t0=ms(F.path[0][0]),L=A.at(-1)[0],e=F.path.find(p=>p[0]>=L)||F.path.at(-1),t1=ms(e[0]),n=Math.round((t1-t0)/6048e5)+1,X=x=>P.l+(W-P.l-P.r)*(ms(x)-t0)/(t1-t0),top=Math.max(e[1],A.at(-1)[1])/1e6,st=nice(top,5),hi=Math.ceil(top/st)*st,Y=v=>P.t+(H-P.t-P.b)*(hi-v)/hi;
+ let g=grid(W,H,P,hi,st,Y,v=>v),lx=-99;for(let d=new Date(t0);d<=t1;d.setUTCMonth(d.getUTCMonth()+1,1)){const i=d.toISOString().slice(0,10),x=X(i),ja=i.slice(5,7)=='01';if(x-lx>(lx==P.l?62:W<600?44:56)&&x<W-20){lx=x;g+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="'+(x<60?'start':'middle')+'">'+(ja||x<60?i.slice(2,4)+'/':'')+ +i.slice(5,7)+(ja||x<60?'':'月')+'</text>'}}
+ const pl=(j,c,w)=>'<path d="M'+X(F.path[0][0])+','+Y(0)+A.map(r=>'L'+X(r[0]).toFixed(1)+','+Y(r[j]/1e6).toFixed(1)).join('')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ for(const[q,t]of[[F.due,'原期限'],[F.due2,'放寬後期限']])g+='<line x1="'+X(q)+'" x2="'+X(q)+'" y1="'+(P.t+(t=='原期限'?22:44))+'" y2="'+(H-P.b)+'" stroke="var(--b)" stroke-width="1.5"/><text class="e" x="'+(X(q)+5)+'" y="'+(P.t+(t=='原期限'?32:54))+'">'+sd(q)+' 首批'+t+'</text>';
+ g+='<path d="'+F.path.filter(p=>p[0]<=e[0]).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]/1e6).toFixed(1)).join('')+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>'+pl(2,'var(--a2)',3)+pl(1,'var(--a)',3.5);
+ const q=A.at(-1);g+='<circle cx="'+X(q[0])+'" cy="'+Y(q[1]/1e6)+'" r="4.5" fill="var(--a)"/>';if(W>=600)g+=ends([{n:'承諾 '+wt(e[1]),x:W-P.r,y:Y(e[1]/1e6)},{n:'購買 '+wt(q[1]),x:W-P.r,y:Y(q[1]/1e6)},{n:'出貨 '+wt(q[2]),x:W-P.r,y:Y(q[2]/1e6)}]);
+ s.innerHTML=g+curL(H,P);const XI=i=>{const r=A[Math.min(i,A.length-1)];return X(r[0])};hov(s,XI,n,i=>{const r=A[Math.min(i,A.length-1)];return'<b>'+dt(r[0])+'</b><div>承諾進度 '+wt(r[3])+' 萬噸</div><div>累計購買 '+wt(r[1])+' 萬噸（'+pc(r[1]/r[3])+'）</div><div>已出貨 '+wt(r[2])+' 萬噸</div>'},P,W)}
 function weekly(){const s=$('cw'),W=s.clientWidth,H=s.clientHeight,P={l:44,r:8,t:22,b:26},A=D.weekly;if(!W)return;const mx=Math.max(...A.map(r=>r[1])),mn=Math.min(0,...A.map(r=>r[1])),st=nice(mx,4),hi=Math.ceil(mx/st)*st,lo=mn<0?mn*1.1:0,n=A.length,X=i=>P.l+6+(W-P.l-P.r-12)*i/(n-1),Y=v=>P.t+(H-P.t-P.b)*(hi-v)/(hi-lo),bw=Math.max(2,(W-P.l-P.r)/n-2);
  let g='<text x="0" y="12">萬噸</text>'+grid(W,H,P,hi,st,Y,v=>wt(v)),pm='',lx=-99;
  A.forEach((r,i)=>{const y=Y(Math.max(0,r[1])),h=Math.max(1,Math.abs(Y(r[1])-Y(0)));g+='<rect x="'+(X(i)-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(r[1]<0?'var(--b)':'var(--a)')+'" rx="1"/>';const m=r[0].slice(0,7);if(m!=pm&&X(i)-lx>64&&X(i)<W-30){lx=X(i);g+='<text x="'+X(i)+'" y="'+(H-7)+'" text-anchor="middle">'+(m.slice(5)=='01'||pm==''?m.slice(0,4)+'/':'')+ +m.slice(5)+(m.slice(5)=='01'||pm==''?'':'月')+'</text>'}pm=m});
- s.innerHTML=g+curL(H,P);hov(s,X,n,i=>'<b>'+dt(A[i][0])+' 當週</b><div>淨購買 '+wt(A[i][1],1)+' 萬噸</div><div>裝運 '+wt(A[i][2],1)+' 萬噸</div>',P,W)}
+ s.innerHTML=g+curL(H,P);hov(s,X,n,i=>'<b>'+dt(A[i][0])+' 當週</b><div>淨購買 '+wt(A[i][1],1)+' 萬噸</div><div>出貨 '+wt(A[i][2],1)+' 萬噸</div>',P,W)}
 function agc(){const s=$('ca'),W=s.clientWidth,H=s.clientHeight,P={l:36,r:56,t:16,b:28};if(!W)return;const T=170,A=D.ag[ya],Yv=Object.keys(D.cum).filter(y=>y<=ya),hi=200,X=i=>P.l+(W-P.l-P.r)*i/11,Y=v=>P.t+(H-P.t-P.b)*(hi-v)/hi;
  let g=grid(W,H,P,hi,50,Y,v=>v);for(let m=0;m<12;m++)if(W>560||m%2==0)g+='<text x="'+X(m)+'" y="'+(H-8)+'" text-anchor="middle">'+(m+1)+'月</text>';
  const pl=(v,d,t,yy)=>'<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--ink)" stroke-width="'+(d?1.5:2)+'" stroke-dasharray="'+d+'"/><text class="e" x="'+(P.l+6)+'" y="'+(Y(v)-7)+'">'+t+'</text>';
@@ -119,12 +131,14 @@ const spark=a=>{const m=Math.max(...a,1),b=120/a.length;return'<svg viewBox="0 0
 function draw(){
  const S=D.soy[ys],y=+ys,my=y+'/'+String(y+1).slice(2);
  $('sb').innerHTML=S.rows.map(r=>{
-  if(r.k=='my')return bar('行銷年度簽約',my+'，'+y+' 年 9 月到 '+(y+1)+' 年 8 月',r.v,S.target,r.t,'到 '+dt(r.asof)+' 簽約 '+wt(r.v)+' 萬噸，其中已裝運 '+wt(r.ship)+' 萬噸（'+pc(r.ship/S.target)+'）。'+(r.left?'還差 '+wt(r.left)+' 萬噸，'+(r.weeks>=1?'平均每週再買 '+wt(r.left/r.weeks)+' 萬噸就能達標；近 4 週平均 '+wt(D.avg4)+' 萬噸。':'年度已結束。'):'已達標。'),r.ship);
-  if(r.k=='cy')return bar('日曆年新簽約',y+' 年 1 到 12 月',r.v,S.target,r.t,'到 '+dt(r.asof)+' 淨購買 '+wt(r.v)+' 萬噸，跨行銷年度合計。'+(ys=='2026'?'其中約 '+wt(Math.max(0,D.first.target-D.first.marks[0][1]))+' 萬噸是在補 2025 年首批 1,200 萬噸的缺口。':''));
-  return bar('日曆年裝運',y+' 年 1 到 12 月',r.v,S.target,r.t,'到 '+dt(r.asof)+' 港口檢驗 '+wt(r.v)+' 萬噸。'+(r.esr?'出口銷售報告到 '+sd(r.esr_asof)+' 是 '+wt(r.esr)+' 萬噸。':''))}).join('');
- const F=D.first,cu=F.target+25e6*(+D.ysoy-2025),k=F.marks;
- $('fb').innerHTML=bar('首批加年度承諾','1,200 萬噸＋'+(+D.ysoy>2026?'2026–'+D.ysoy+' 每年':'2026 年')+' 2,500 萬噸',F.since,cu,null,'2025/10/30 到 '+dt(D.week)+' 淨購買 '+wt(F.since)+' 萬噸，目標合計 '+wt(cu)+' 萬噸。'+(D.unknown!=null?'另有 '+wt(D.unknown)+' 萬噸未裝運訂單的目的地「未知」，其中可能有一部分是中國的，沒有計入。':''));
- $('fn').textContent='首批 1,200 萬噸原定 2025 年底前買完。USDA 登記給中國的數量，年底只有 '+wt(k[0][1])+' 萬噸（'+pc(k[0][1]/F.target)+'），'+(k[1]?'2 月底 '+wt(k[1][1])+' 萬噸（'+pc(k[1][1]/F.target)+'），':'')+(F.hit?sd(F.hit)+' 當週才超過 1,200 萬噸。':'還沒達標。');
+  if(r.k=='my')return bar('行銷年度購買',my+'，'+y+' 年 9 月到 '+(y+1)+' 年 8 月',r.v,S.target,r.t,'到 '+dt(r.asof)+' 購買 '+wt(r.v)+' 萬噸，其中已出貨 '+wt(r.ship)+' 萬噸（'+pc(r.ship/S.target)+'）。'+(r.left?'還差 '+wt(r.left)+' 萬噸，'+(r.weeks>=1?'平均每週再買 '+wt(r.left/r.weeks)+' 萬噸就能達標；近 4 週平均 '+wt(D.avg4)+' 萬噸。':'年度已結束。'):'已達標。'),r.ship);
+  return bar('日曆年購買'+(r.late?'，扣掉補首批':''),y+' 年 1 到 12 月',r.v,S.target,r.t,(r.late?'到 '+dt(r.asof)+' 購買 '+wt(r.gross)+' 萬噸，其中 '+wt(r.late)+' 萬噸是補 2025 年首批的缺口，扣掉後 '+wt(r.v)+' 萬噸。不扣的話是 '+pc(r.gross/S.target)+'，會重複計算。':'到 '+dt(r.asof)+' 購買 '+wt(r.v)+' 萬噸。')+(r.fgis?'全年已出貨 '+wt(r.fgis[1])+' 萬噸（港口檢驗，到 '+sd(r.fgis[0])+(r.late?'，含首批':'')+'）。':''),r.ship)}).join('');
+ const F=D.first,k=F.marks,T=F.target,un=m=>m.unk?'另有 '+wt(m.unk)+' 萬噸目的地「未知」的未出貨訂單，'+(m.v+m.unk<T?'就算全是中國的也不夠。':'若多數是中國的就可能達標。'):'';
+ $('fb').innerHTML=bar('到原本期限',dt(F.due)+'，白宮原文',k[0].v,T,null,'購買 '+wt(k[0].v)+' 萬噸，已出貨 '+wt(k[0].ship)+' 萬噸。'+un(k[0]),k[0].ship)+bar('到放寬後的期限',dt(F.due2)+'，財長 Bessent 的說法',k[1].v,T,null,'購買 '+wt(k[1].v)+' 萬噸，已出貨 '+wt(k[1].ship)+' 萬噸。'+un(k[1]),k[1].ship);
+ $('fn').textContent='白宮原本說 2025 年最後兩個月買完，後來財長改稱 2 月底。'+(F.hit?'USDA 登記給中國的購買量到 '+dt(F.hit)+' 當週才滿 1,200 萬噸。':'')+'路透引述貿易商，說 1 月中下旬就買滿；差距可能來自 USDA 還沒列明目的地的訂單。';
+ const q=F.track.at(-1),lo=F.low;$('pn').textContent='2025/10/30 協議起累計，百萬噸。落後最多是 '+dt(lo[0])+'，只到承諾進度的 '+pc(lo[1]/lo[3])+'；'+dt(q[0])+' 是 '+pc(q[1]/q[3])+'（'+wt(q[1])+'／'+wt(q[3])+' 萬噸）。承諾進度假設每年平均分攤，但黃豆採購本來就集中在秋冬，夏天落後有一部分是季節性。'+(D.unknown!=null?'另有 '+wt(D.unknown)+' 萬噸目的地「未知」，沒有計入。':'');
+ const K=D.kept,ra=K.map(r=>r[2]/r[1]);$('kn').textContent='過去 '+K.length+' 個完整年度，中國購買量最高時的數字，最後有 '+pc(Math.min(...ra))+' 到 '+pc(Math.max(...ra))+' 出貨，所以購買量可以當成可靠的領先指標。沒出貨的部分是取消、改目的地或延到下一年度。';
+ $('tk').innerHTML='<tr><th>行銷年度</th>'+K.map(r=>'<th>'+r[0]+'</th>').join('')+'</tr><tr><td>最高購買量</td>'+K.map(r=>'<td>'+wt(r[1])+'</td>').join('')+'</tr><tr><td>最後出貨</td>'+K.map(r=>'<td>'+wt(r[2])+'</td>').join('')+'</tr><tr class="tot"><td>出貨比例</td>'+ra.map(v=>'<td>'+pc(v)+'</td>').join('')+'</tr>';
  const L=D.weekly.at(-1);$('wn').textContent='最新 '+dt(L[0])+' 當週淨購買 '+wt(L[1],1)+' 萬噸，近 4 週平均 '+wt(D.avg4,1)+' 萬噸。已扣除取消的訂單。';
  const A=D.ag[ya],n=A.n,full=A.rows[0],pr=A.rows.find(r=>r.k=='pro'),mm=n>1?'1–'+n+' 月':'1 月';
  $('ab').innerHTML=bar('全年，不折算',ya+' 年 1 到 12 月',full.v,full.target,full.t,mm+'出口 '+yi(full.v)+' 億美元。'+(n<12?'照近 3 個月每月 '+yi(A.run)+' 億的速度，全年約 '+yi(A.est)+' 億，達成 '+pc(A.est/full.target)+'。':''))+(pr?bar('按天數折算',sd(pr.start)+' 宣布日到年底',pr.v,pr.target,pr.t,'目標折成 '+yi(pr.target)+' 億美元（本頁假設，非官方數字）。宣布後到 '+n+' 月底出口 '+yi(pr.v)+' 億；5 月按天數攤。'):'');
@@ -135,16 +149,14 @@ function draw(){
  $('ti').innerHTML='<tr><th>品項</th><th>'+ya+'</th><th>'+(ya-1)+' 同期</th><th>增減</th>'+(+ya>2025?'<th>2024 同期</th><th>增減</th>':'')+'<th>每月走勢</th></tr>'+I.map(i=>tr(i.g,i)).join('')+tr('合計（不含黃豆）',tot,'tot')+tr('黃豆（另計）',A.items.find(i=>i.g=='黃豆'));
  for(const[id,o,c]of[['ys',D.soy,ys],['ya',D.ag,ya]])$(id).innerHTML=Object.keys(o).map(k=>'<button id="'+id+k+'" data-y="'+k+'" aria-pressed="'+(k==c)+'">'+k+'</button>').join('');
  charts()}
-const charts=()=>{curves();weekly();agc()};
+const charts=()=>{pathc();curves();weekly();agc()};
 $('ys').onclick=e=>{const y=e.target.dataset.y;if(y){ys=y;draw()}};$('ya').onclick=e=>{const y=e.target.dataset.y;if(y){ya=y;draw()}};
-$('tw').innerHTML='<tr><th>週（止於週四）</th><th>淨購買</th><th>裝運</th><th>累計裝運</th><th>未裝運</th><th>累計簽約</th></tr>'+[...D.rows].reverse().map(r=>{const w=D.weekly.find(x=>x[0]==r[0]);return'<tr><td>'+dt(r[0])+'</td>'+[w?w[1]:r[1],r[3],r[4],r[5],r[4]+r[5]].map(v=>'<td>'+wt(v,1)+'</td>').join('')+'</tr>'}).join('')+'<tr><td colspan="6">單位萬噸；累計從該行銷年度開始算。</td></tr>';
-$('tp').innerHTML='<tr><th>品項</th><th>本年度已裝運</th><th>已簽約未裝運</th><th>近 4 週淨購買</th><th>年度起點</th><th>資料到</th></tr>'+D.pipe.map(p=>{const f=v=>wt(v,1);return'<tr><td>'+p.n+(p.bale?'（萬包）':'（萬噸）')+'</td><td>'+f(p.acc)+'</td><td>'+f(p.out)+'</td><td>'+f(p.net4)+'</td><td>'+(p.start==1?p.my:p.my-1)+'/'+p.start+'</td><td>'+dt(p.w)+'</td></tr>'}).join('');
-{const S=D.soy[D.ysoy],m=S.rows.find(r=>r.k=='my')||S.rows[0],c=S.rows.find(r=>r.k=='ship'),A=D.ag[D.yag],f=A.rows[0],y=+D.ysoy;
- $('h1').textContent='中國買美國黃豆達成 '+pc(m.v/S.target)+'，其他農產品只有 '+pc(f.v/f.target);
- if(f.v>=f.target*.6)$('h1').textContent='中國買美國黃豆達成 '+pc(m.v/S.target)+'，其他農產品 '+pc(f.v/f.target);
+$('tw').innerHTML='<tr><th>週（止於週四）</th><th>淨購買</th><th>出貨</th><th>累計出貨</th><th>未出貨</th><th>累計購買</th></tr>'+[...D.rows].reverse().map(r=>{const w=D.weekly.find(x=>x[0]==r[0]);return'<tr><td>'+dt(r[0])+'</td>'+[w?w[1]:r[1],r[3],r[4],r[5],r[4]+r[5]].map(v=>'<td>'+wt(v,1)+'</td>').join('')+'</tr>'}).join('')+'<tr><td colspan="6">單位萬噸；累計從該行銷年度開始算。</td></tr>';
+$('tp').innerHTML='<tr><th>品項</th><th>本年度已出貨</th><th>已購買未出貨</th><th>近 4 週淨購買</th><th>年度起點</th><th>資料到</th></tr>'+D.pipe.map(p=>{const f=v=>wt(v,1);return'<tr><td>'+p.n+(p.bale?'（萬包）':'（萬噸）')+'</td><td>'+f(p.acc)+'</td><td>'+f(p.out)+'</td><td>'+f(p.net4)+'</td><td>'+(p.start==1?p.my:p.my-1)+'/'+p.start+'</td><td>'+dt(p.w)+'</td></tr>'}).join('');
+{const S=D.soy[D.ysoy],m=S.rows.find(r=>r.k=='my')||S.rows[0],A=D.ag[D.yag],f=A.rows[0],y=+D.ysoy,k0=D.first.marks[0],f0=k0.v/D.first.target;
+ $('h1').textContent=(y==2026&&f0<1?'2025 年黃豆沒有如期買足，2026 年達成 ':'中國買美國黃豆達成 ')+pc(m.v/S.target)+'；其他農產品'+(f.v<f.target*.6?'只有 ':' ')+pc(f.v/f.target);
  $('lede').textContent='依 USDA 與海關原始資料計算。黃豆到 '+dt(m.asof)+'，其他農產品到 '+D.month.replace('-','/')+'。';
- $('figs').innerHTML=[['黃豆 '+y+'/'+String(y+1).slice(2)+' 年度簽約',pc(m.v/S.target),wt(m.v)+' 萬噸，目標 2,500 萬噸'],
-  c?['黃豆 '+y+' 年已裝運',pc(c.v/S.target),wt(c.v)+' 萬噸，到 '+sd(c.asof)]:['黃豆近 4 週平均',wt(D.avg4),'萬噸／週'],
+ $('figs').innerHTML=[['黃豆 '+y+' 年承諾',pc(m.v/S.target),'已買 '+wt(m.v)+' 萬噸，目標 2,500 萬噸'],['黃豆 2025 年首批',pc(f0),'到年底期限 '+wt(k0.v)+' 萬噸，目標 1,200 萬噸'],
   ['其他農產品 '+D.yag+' 年',pc(f.v/f.target),yi(f.v)+' 億美元，目標 170 億，到 '+A.n+' 月'],
   A.n<12?['其他農產品全年推估',pc(A.est/f.target),'約 '+yi(A.est)+' 億美元，缺口 '+yi(Math.max(0,f.target-A.est))+' 億']:['其他農產品缺口',yi(Math.max(0,f.target-f.v))+' 億','美元，全年']].map(([k,b,t])=>'<div class="fig"><div>'+k+'</div><b>'+b+'</b><span>'+t+'</span></div>').join('');
  $('fa').textContent=D.fetched}
